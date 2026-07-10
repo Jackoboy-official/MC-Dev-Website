@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Plugin — MC Dev Marketplace</title>
+  <meta name="description" content="Download Minecraft plugins, mods, and resource packs on MC Dev. All uploads malware-scanned. Buy securely from verified developers.">
+  <link rel="canonical" href="https://mcdev.store/product">
+  <meta name="theme-color" content="#101010">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Minecraft Plugin — MC Dev Marketplace">
+  <meta property="og:description" content="Download Minecraft plugins, mods, and resource packs on MC Dev. All uploads malware-scanned. Buy securely from verified developers.">
+  <meta property="og:url" content="https://mcdev.store/product">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Minecraft Plugin — MC Dev Marketplace">
+  <meta name="twitter:description" content="Download Minecraft plugins, mods, and resource packs on MC Dev. All uploads malware-scanned. Buy securely from verified developers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/product.css">
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== BREADCRUMB ===== -->
+  <div class="breadcrumb">
+    <div class="container">
+      <a href="/home">Plugins</a>
+      <span class="bc-sep">/</span>
+      <span>Product</span>
+    </div>
+  </div>
+
+  <!-- ===== PRODUCT HERO: Gallery + Info ===== -->
+  <section class="product-hero">
+    <div class="container">
+      <div class="hero-split">
+
+        <!-- LEFT: Image gallery -->
+        <div class="gallery">
+          <div class="gallery-main">
+            <div class="gallery-image active" id="gal-0">
+              <span>No images available</span>
+            </div>
+          </div>
+          <div class="gallery-thumbs">
+            <button class="thumb active" data-index="0"><span>1</span></button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Product info -->
+        <div class="product-info">
+          <h1 id="product-title">—</h1>
+          <div class="pi-meta">
+            <a href="/browse/creator" class="pi-creator" id="product-creator">—</a>
+            <span class="pi-divider"></span>
+            <span class="pi-stat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--text-3)" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span id="product-rating">—</span>
+            </span>
+          </div>
+          <div class="pi-dates">
+            <span id="product-released">Released —</span>
+            <span id="product-updated">Updated —</span>
+          </div>
+
+          <!-- Available packages -->
+          <div class="packages">
+            <h3>Available packages</h3>
+            <label class="package selected">
+              <input type="radio" name="package" value="full" checked>
+              <div class="pkg-radio"></div>
+              <div class="pkg-info">
+                <strong>Full package</strong>
+                <span>Complete product with all features</span>
+              </div>
+              <span class="pkg-price" id="pkg-price-full">--</span>
+            </label>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="product-actions">
+            <button type="button" class="btn btn-primary btn-full btn-lg" id="buy-now-btn">Buy &amp; download</button>
+            <div class="action-row">
+              <button type="button" class="btn btn-outline btn-half" id="add-to-cart-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Add to cart
+              </button>
+              <button type="button" class="btn btn-outline btn-half" id="add-to-wishlist-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                Wishlist
+              </button>
+            </div>
+          </div>
+
+          <p class="buy-note">Instant delivery. Includes all future updates.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRODUCT CONTENT: Details below ===== -->
+  <main class="product-layout">
+    <div class="container">
+      <div class="product-content-grid">
+
+        <!-- LEFT: Content -->
+        <div class="product-main">
+
+          <!-- Compatibility bar -->
+          <div class="compat-bar">
+            <div class="compat-item">
+              <span class="compat-label">Platform</span>
+              <span class="compat-value" id="compat-platform">—</span>
+            </div>
+            <div class="compat-item">
+              <span class="compat-label">Versions</span>
+              <span class="compat-value" id="compat-versions">—</span>
+            </div>
+            <div class="compat-item">
+              <span class="compat-label">Java</span>
+              <span class="compat-value" id="compat-java">—</span>
+            </div>
+            <div class="compat-item verified-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grove-400)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span class="compat-value">MC Dev Verified</span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <section class="product-section">
+            <h2>About this plugin</h2>
+            <div class="product-desc" id="product-description">
+              <div style="text-align:center;padding:40px 20px;color:var(--text-3);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <p style="font-size:0.85rem;margin-bottom:4px;">No description available.</p>
+                <p style="font-size:0.75rem;">Product details will appear here once loaded.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Video -->
+          <section class="product-section">
+            <h2>Video</h2>
+            <div class="video-embed">
+              <div class="video-placeholder">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>No video available</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Version history -->
+          <section class="product-section">
+            <h2>Version history</h2>
+            <div class="version-list" id="version-list">
+              <div style="text-align:center;padding:32px 20px;color:var(--text-3);">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:12px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <p style="font-size:0.85rem;margin-bottom:4px;">No version history available.</p>
+                <p style="font-size:0.75rem;">Updates and changelogs will appear here.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reviews -->
+          <section class="product-section">
+            <h2>Reviews</h2>
+            <div class="review-list" id="review-list">
+              <div style="text-align:center;padding:40px 20px;color:var(--text-3);">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:12px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <p style="font-size:0.85rem;margin-bottom:4px;">No reviews yet.</p>
+                <p style="font-size:0.75rem;">Be the first to review this product.</p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- ── RIGHT: Sidebar ── -->
+        <aside class="product-sidebar">
+
+          <!-- Plugin details -->
+          <div class="sidebar-card">
+            <h3>Details</h3>
+            <dl class="detail-list">
+              <div><dt>Version</dt><dd id="detail-version">—</dd></div>
+              <div><dt>Released</dt><dd id="detail-released">—</dd></div>
+              <div><dt>File size</dt><dd id="detail-filesize">—</dd></div>
+              <div><dt>Category</dt><dd><a href="/search" id="detail-category">—</a></dd></div>
+              <div><dt>License</dt><dd id="detail-license">—</dd></div>
+              <div><dt>Dependencies</dt><dd id="detail-deps">—</dd></div>
+            </dl>
+          </div>
+
+          <!-- Creator card -->
+          <div class="sidebar-card creator-sidebar">
+            <div class="cs-head">
+              <div class="cs-avatar" style="background: var(--grove-500);"></div>
+              <div>
+                <div class="cs-name" id="sidebar-creator-name">— <span class="tier-tag expert">★ Expert</span></div>
+                <div class="cs-role">Plugin Developer</div>
+              </div>
+            </div>
+            <div class="cs-stats">
+              <div><strong>0</strong> products</div>
+              <div><strong>—</strong> avg rating</div>
+              <div><strong>0</strong> total downloads</div>
+            </div>
+            <a href="/browse/creator" class="btn btn-outline btn-full">View storefront</a>
+          </div>
+
+          <!-- Support -->
+          <div class="sidebar-card">
+            <h3>Support</h3>
+            <div class="support-links">
+              <a href="#">Documentation</a>
+              <a href="#">Report an issue</a>
+              <a href="#">Discord server</a>
+            </div>
+          </div>
+
+          <!-- Report -->
+          <div class="sidebar-card" style="border-color: rgba(239,68,68,0.15)">
+            <div class="support-links">
+              <a href="#" id="report-btn" onclick="reportListing(event)" style="color:#ef4444;font-size:0.78rem">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                Report this listing
+              </a>
+              <a href="/dmca" style="font-size:0.72rem;color:var(--text-3)">DMCA / Copyright claim</a>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== MORE BY CREATOR ===== -->
+  <section id="more-by">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="animate-in">More by this creator</h2>
+        <a href="/browse/creator" class="see-all">View storefront →</a>
+      </div>
+      <div class="product-grid-sm" id="more-by-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:32px 20px;color:var(--text-3);">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;margin-bottom:12px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <p style="font-size:0.85rem;margin-bottom:4px;">No other products by this creator.</p>
+          <p style="font-size:0.75rem;">Check back later for more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="/js/mcdev-core.js"></script>
+<script src="/js/mcdev-nav.js"></script>
+<script src="/js/mcdev-ui.js"></script>
+<script src="/js/mcdev-chat.js"></script>
+<script src="/js/mcdev-footer.js"></script>
+<script src="/js/pages/browse.js"></script>
+</body>
+</html>

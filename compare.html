@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC Dev vs SpigotMC vs BuiltByBit vs Polymart — Minecraft Plugin Marketplace Comparison 2026</title>
+  <meta name="description" content="Compare Minecraft plugin marketplaces side by side. See how MC Dev Store, SpigotMC, BuiltByBit, Polymart, Modrinth, and Hangar stack up on fees, features, security, and more.">
+  <link rel="canonical" href="https://mcdev.store/compare">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Minecraft Plugin Marketplace Comparison 2026 — MC Dev vs SpigotMC vs BuiltByBit">
+  <meta property="og:description" content="Compare fees, features, and security across every major Minecraft plugin marketplace. Find the best place to sell your plugins.">
+  <meta property="og:url" content="https://mcdev.store/compare">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Minecraft Plugin Marketplace Comparison 2026">
+  <meta name="twitter:description" content="MC Dev vs SpigotMC vs BuiltByBit vs Polymart — fees, features, and security compared.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <style>
+    .compare-hero {
+      padding: 100px 0 60px;
+      text-align: center;
+    }
+    .compare-hero h1 {
+      font-family: var(--display);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      color: var(--text-1);
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .compare-hero .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-2);
+      max-width: 640px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .compare-hero .label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--grove-400);
+      background: var(--grove-900);
+      border: 1px solid var(--grove-800);
+      border-radius: 100px;
+      padding: 6px 16px;
+      margin-bottom: 20px;
+    }
+
+    /* ── Comparison Table ── */
+    .compare-section { padding: 0 0 80px; }
+    .compare-section h2 {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 12px;
+    }
+    .compare-section .section-desc {
+      color: var(--text-2);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+      max-width: 700px;
+      line-height: 1.6;
+    }
+
+    .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 900px;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .compare-table thead th {
+      background: var(--bg-raised);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .compare-table thead th:first-child {
+      color: var(--text-2);
+    }
+    .compare-table thead th.highlight {
+      background: var(--grove-900);
+      color: var(--grove-400);
+      border-left: 2px solid var(--grove-600);
+      border-right: 2px solid var(--grove-600);
+    }
+    .compare-table thead th.highlight::after {
+      content: " — You're here";
+      font-weight: 400;
+      opacity: 0.7;
+    }
+    .compare-table tbody tr:last-child td { border-bottom: none; }
+    .compare-table tbody td {
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .compare-table tbody td:first-child {
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+    }
+    .compare-table tbody td.highlight {
+      background: rgba(26, 128, 73, 0.04);
+      border-left: 2px solid var(--grove-600);
+      border-right: 2px solid var(--grove-600);
+      color: var(--text-1);
+    }
+    .compare-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+    .compare-table tbody tr:hover td.highlight { background: rgba(26, 128, 73, 0.08); }
+
+    .check { color: var(--grove-400); font-weight: 700; }
+    .cross { color: var(--text-3); opacity: 0.5; }
+    .best { color: var(--grove-400); font-weight: 700; }
+    .warn { color: #f59e0b; }
+
+    /* ── Deep Dive Cards ── */
+    .deep-dive { padding: 0 0 80px; }
+    .deep-dive h2 {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 32px;
+    }
+    .dd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .dd-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .dd-card h3 {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 8px;
+    }
+    .dd-card .dd-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      margin-bottom: 16px;
+    }
+    .dd-card p, .dd-card li {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+    .dd-card ul {
+      list-style: none;
+      padding: 0;
+    }
+    .dd-card ul li {
+      padding: 6px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+    .dd-card ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--grove-500);
+    }
+
+    /* ── CTA ── */
+    .compare-cta {
+      text-align: center;
+      padding: 80px 0 120px;
+    }
+    .compare-cta h2 {
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: var(--text-1);
+      margin-bottom: 16px;
+    }
+    .compare-cta p {
+      color: var(--text-2);
+      font-size: 1.05rem;
+      margin-bottom: 32px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .compare-cta .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      background: var(--grove-600);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .compare-cta .btn:hover { background: var(--grove-500); }
+
+    /* ── Updated note ── */
+    .updated-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-3);
+      padding-bottom: 40px;
+    }
+
+    /* ── FAQ ── */
+    .compare-faq { padding: 0 0 80px; }
+    .compare-faq h2 {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 32px;
+    }
+    .compare-faq details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .compare-faq summary {
+      padding: 18px 24px;
+      font-weight: 600;
+      color: var(--text-1);
+      cursor: pointer;
+      font-size: 0.92rem;
+      list-style: none;
+    }
+    .compare-faq summary::-webkit-details-marker { display: none; }
+    .compare-faq summary::after {
+      content: "+";
+      float: right;
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--text-3);
+    }
+    .compare-faq details[open] summary::after { content: "-"; }
+    .compare-faq .faq-answer {
+      padding: 0 24px 18px;
+      color: var(--text-2);
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 768px) {
+      .compare-hero { padding: 80px 0 40px; }
+      .dd-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+<main>
+  <!-- ===== HERO ===== -->
+  <section class="compare-hero">
+    <div class="container">
+      <span class="label">Marketplace Comparison</span>
+      <h1>Find the best place to sell your Minecraft plugins</h1>
+      <p class="subtitle">An honest, side-by-side comparison of every major Minecraft plugin marketplace. All data is publicly verifiable.</p>
+    </div>
+  </section>
+
+  <!-- ===== FEES TABLE ===== -->
+  <section class="compare-section">
+    <div class="container">
+      <h2>Platform fees at a glance</h2>
+      <p class="section-desc">How much of your revenue does each platform keep? This is the single biggest factor for most developers.</p>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="highlight">MC Dev</th>
+              <th>SpigotMC</th>
+              <th>BuiltByBit</th>
+              <th>Polymart</th>
+              <th>Modrinth</th>
+              <th>Hangar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Platform Commission</td>
+              <td class="highlight"><span class="best">0%</span></td>
+              <td><span class="best">0%</span></td>
+              <td>9.9% + gateway fees</td>
+              <td>Platform fee on sales</td>
+              <td>25% of ad revenue</td>
+              <td>N/A (free only)</td>
+            </tr>
+            <tr>
+              <td>Sell Paid Plugins</td>
+              <td class="highlight"><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+            </tr>
+            <tr>
+              <td>Integrated Payments</td>
+              <td class="highlight"><span class="check">Yes</span></td>
+              <td><span class="cross">No</span> — PayPal only, seller-managed</td>
+              <td><span class="check">Yes</span> — via Tebex</td>
+              <td><span class="check">Yes</span></td>
+              <td>N/A — PayPal/Venmo payouts</td>
+              <td>N/A</td>
+            </tr>
+            <tr>
+              <td>You Keep</td>
+              <td class="highlight"><span class="best">100% of sales</span></td>
+              <td>100% (minus PayPal fees)</td>
+              <td>~90% (minus gateway fees)</td>
+              <td>Sales minus platform cut</td>
+              <td>75% of ad revenue</td>
+              <td>N/A (free only)</td>
+            </tr>
+            <tr>
+              <td>Requirements to Sell</td>
+              <td class="highlight">Account + verification</td>
+              <td>8+ weeks, 80+ posts, 3 free resources, 20+ ratings</td>
+              <td>Account creation</td>
+              <td>Account creation</td>
+              <td>N/A</td>
+              <td>N/A</td>
+            </tr>
+            <tr>
+              <td>Founded</td>
+              <td class="highlight">2026</td>
+              <td>2012</td>
+              <td>2014 (as MC-Market)</td>
+              <td>2020</td>
+              <td>2020</td>
+              <td>2023</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES TABLE ===== -->
+  <section class="compare-section">
+    <div class="container">
+      <h2>Features compared</h2>
+      <p class="section-desc">Beyond fees, here's what each platform offers developers and buyers.</p>
+
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th class="highlight">MC Dev</th>
+              <th>SpigotMC</th>
+              <th>BuiltByBit</th>
+              <th>Polymart</th>
+              <th>Modrinth</th>
+              <th>Hangar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Automated Malware Scanning</td>
+              <td class="highlight"><span class="check">Yes</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="warn">Limited</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="cross">Unknown</span></td>
+            </tr>
+            <tr>
+              <td>Custom Dev Services / Hiring</td>
+              <td class="highlight"><span class="check">Yes</span> — with escrow</td>
+              <td><span class="check">Yes</span> — forum section</td>
+              <td><span class="check">Yes</span> — forum section, 10% fee</td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+            </tr>
+            <tr>
+              <td>3D Model Marketplace</td>
+              <td class="highlight"><span class="check">Yes</span> — first-class support</td>
+              <td><span class="cross">No</span> — sold as generic resources</td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+            </tr>
+            <tr>
+              <td>Creator Verification Tiers</td>
+              <td class="highlight"><span class="check">Yes</span> — Base, Proven, Expert</td>
+              <td>Reputation-based (post count/ratings)</td>
+              <td>Identity verification available</td>
+              <td>Limited</td>
+              <td>Project review queue</td>
+              <td>Basic</td>
+            </tr>
+            <tr>
+              <td>Escrow for Custom Work</td>
+              <td class="highlight"><span class="check">Yes</span> — built-in</td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span> — relies on platform disputes</td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+            </tr>
+            <tr>
+              <td>Modern UI</td>
+              <td class="highlight"><span class="check">Yes</span></td>
+              <td><span class="cross">Forum-based</span> (2012 design)</td>
+              <td>Updated in 2022 rebrand</td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+            </tr>
+            <tr>
+              <td>Leak/Theft Protection</td>
+              <td class="highlight"><span class="check">Yes</span></td>
+              <td>Limited</td>
+              <td><span class="check">Yes</span> — buyer watermarking</td>
+              <td>License keys</td>
+              <td>N/A (free content)</td>
+              <td>N/A (free content)</td>
+            </tr>
+            <tr>
+              <td>Open Source</td>
+              <td class="highlight"><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="cross">No</span></td>
+              <td><span class="check">Yes</span></td>
+              <td><span class="check">Yes</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DEEP DIVES ===== -->
+  <section class="deep-dive">
+    <div class="container">
+      <h2>Platform deep dives</h2>
+      <div class="dd-grid">
+
+        <div class="dd-card">
+          <h3>SpigotMC</h3>
+          <div class="dd-subtitle">Founded 2012 &middot; Largest community</div>
+          <ul>
+            <li>The OG Minecraft plugin platform with the biggest community and most resources</li>
+            <li>0% platform fees, but no integrated payments &mdash; you manage PayPal directly</li>
+            <li>High barrier to sell: need 80+ forum posts, 8+ weeks of membership, 3 free resources, and 20+ positive ratings before you can list a paid plugin</li>
+            <li>No automated malware scanning &mdash; relies on community reports</li>
+            <li>Forum-based UI that hasn't changed significantly since 2012</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <h3>BuiltByBit</h3>
+          <div class="dd-subtitle">Founded 2014 (as MC-Market) &middot; Rebranded 2022</div>
+          <ul>
+            <li>Established marketplace supporting Minecraft, Roblox, Discord, and web assets</li>
+            <li>9.9% commission on every sale plus gateway processing fees</li>
+            <li>Integrated payments via Tebex with chargeback protection</li>
+            <li>Optional Ultimate membership at $10/month or $96/year for extra visibility</li>
+            <li>Custom development section with 10% commission on freelance work</li>
+            <li>Buyer watermarking for leak protection</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <h3>Polymart</h3>
+          <div class="dd-subtitle">Founded 2020 &middot; Modern alternative</div>
+          <ul>
+            <li>Clean, modern marketplace interface focused on Minecraft resources</li>
+            <li>Charges a platform fee on sales (exact percentage set in seller dashboard)</li>
+            <li>Integrated checkout with license delivery</li>
+            <li>Built-in affiliate program where authors set their own commission rate</li>
+            <li>No dedicated custom development or services section</li>
+            <li>Also operates under the voxel.shop domain</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <h3>Modrinth</h3>
+          <div class="dd-subtitle">Founded 2020 &middot; Open source &middot; Free content only</div>
+          <ul>
+            <li>Fully open-source mod and plugin repository &mdash; cannot sell paid content</li>
+            <li>Monetization through ad revenue sharing: creators get 75%, Modrinth keeps 25%</li>
+            <li>Strong automated + manual malware scanning with dedicated technical moderators</li>
+            <li>Modrinth+ subscription ($4.99/month) provides ad-free browsing</li>
+            <li>Payouts via PayPal and Venmo on a NET 60 day cycle</li>
+            <li>Great for visibility, but not for direct plugin sales</li>
+          </ul>
+        </div>
+
+        <div class="dd-card">
+          <h3>Hangar</h3>
+          <div class="dd-subtitle">Launched 2023 &middot; PaperMC official &middot; Free content only</div>
+          <ul>
+            <li>Official plugin repository for Paper, Velocity, and Waterfall servers</li>
+            <li>Completely free &mdash; paid plugins are explicitly prohibited</li>
+            <li>Sellers can link to external donation platforms (Patreon, Ko-fi)</li>
+            <li>Multi-author projects, organizations, and release channels</li>
+            <li>MFA support including hardware security keys (YubiKey)</li>
+            <li>Best for free plugins targeting the Paper ecosystem specifically</li>
+          </ul>
+        </div>
+
+        <div class="dd-card" style="border-color: var(--grove-700); background: rgba(26,128,73,0.04);">
+          <h3>MC Dev Store</h3>
+          <div class="dd-subtitle">Launching July 2026 &middot; Zero fees &middot; mcdev.store</div>
+          <ul>
+            <li>0% platform commission &mdash; keep 100% of every sale, forever</li>
+            <li>Integrated payments with no PayPal-only limitation</li>
+            <li>Automated malware scanning on every upload for buyer safety</li>
+            <li>Built-in escrow system for custom development work</li>
+            <li>First-class 3D model marketplace &mdash; not available on any other platform</li>
+            <li>Creator verification tiers (Base, Proven, Expert) for trust and visibility</li>
+            <li>No posting requirements or waiting periods to start selling</li>
+            <li>Modern, purpose-built interface designed for the Minecraft ecosystem</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="compare-faq">
+    <div class="container">
+      <h2>Frequently asked questions</h2>
+
+      <details>
+        <summary>Why does MC Dev charge 0% fees?</summary>
+        <div class="faq-answer">MC Dev sustains itself through optional premium subscriptions (Pro and Pro Max plans), not by taxing your sales. We believe developers should keep what they earn. Whether you're on the free plan or Pro Max, you pay zero commission on every sale.</div>
+      </details>
+
+      <details>
+        <summary>Is MC Dev better than SpigotMC?</summary>
+        <div class="faq-answer">SpigotMC has the largest community and has been around since 2012. However, it requires 80+ forum posts, 8+ weeks of membership, and 3 free resources before you can sell anything. It also lacks integrated payments (you manage PayPal yourself) and has no automated malware scanning. MC Dev offers 0% fees like SpigotMC, but with integrated payments, automated security scanning, and no barriers to start selling.</div>
+      </details>
+
+      <details>
+        <summary>How does MC Dev compare to BuiltByBit?</summary>
+        <div class="faq-answer">BuiltByBit charges 9.9% commission plus gateway fees on every sale, and 10% on custom development work. On a $10 plugin, you lose roughly $1 per sale. MC Dev charges 0% forever. Both platforms offer integrated payments and custom development sections, but MC Dev adds escrow protection for custom work and automated malware scanning.</div>
+      </details>
+
+      <details>
+        <summary>Can I use MC Dev alongside other platforms?</summary>
+        <div class="faq-answer">Absolutely. Many developers sell on multiple platforms simultaneously. You can list your plugins on MC Dev alongside SpigotMC, BuiltByBit, or Polymart. There are no exclusivity requirements.</div>
+      </details>
+
+      <details>
+        <summary>What about Modrinth and Hangar?</summary>
+        <div class="faq-answer">Modrinth and Hangar are excellent platforms for distributing free content. However, neither supports selling paid plugins. If you want to monetize your work through direct sales rather than ad revenue sharing, MC Dev, SpigotMC, BuiltByBit, or Polymart are your options.</div>
+      </details>
+
+      <details>
+        <summary>Is this comparison accurate?</summary>
+        <div class="faq-answer">Yes. All data on this page is based on publicly available information from each platform's official websites, documentation, and pricing pages as of June 2026. We encourage you to verify any details directly on each platform's website. If you find an inaccuracy, please contact us and we'll correct it promptly.</div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="compare-cta">
+    <div class="container">
+      <h2>Ready to keep 100% of your sales?</h2>
+      <p>Join MC Dev Store and start selling your Minecraft plugins with zero platform fees.</p>
+      <a href="/become-creator" class="btn">Become a Creator</a>
+    </div>
+  </section>
+
+  <div class="updated-note">Last updated: June 2026. All information sourced from official platform websites.</div>
+</main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does MC Dev charge 0% fees?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MC Dev sustains itself through optional premium subscriptions (Pro and Pro Max plans), not by taxing your sales. We believe developers should keep what they earn. Whether you're on the free plan or Pro Max, you pay zero commission on every sale."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is MC Dev better than SpigotMC?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SpigotMC has the largest community and has been around since 2012. However, it requires 80+ forum posts, 8+ weeks of membership, and 3 free resources before you can sell anything. It also lacks integrated payments and has no automated malware scanning. MC Dev offers 0% fees like SpigotMC, but with integrated payments, automated security scanning, and no barriers to start selling."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does MC Dev compare to BuiltByBit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "BuiltByBit charges 9.9% commission plus gateway fees on every sale, and 10% on custom development work. MC Dev charges 0% forever. Both platforms offer integrated payments and custom development sections, but MC Dev adds escrow protection for custom work and automated malware scanning."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use MC Dev alongside other platforms?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Absolutely. Many developers sell on multiple platforms simultaneously. You can list your plugins on MC Dev alongside SpigotMC, BuiltByBit, or Polymart. There are no exclusivity requirements."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What about Modrinth and Hangar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Modrinth and Hangar are excellent platforms for distributing free content. However, neither supports selling paid plugins. If you want to monetize your work through direct sales rather than ad revenue sharing, MC Dev, SpigotMC, BuiltByBit, or Polymart are your options."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this comparison accurate?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All data on this page is based on publicly available information from each platform's official websites, documentation, and pricing pages as of June 2026. We encourage you to verify any details directly on each platform's website."
+        }
+      }
+    ]
+  }
+  </script>
+</body>
+</html>

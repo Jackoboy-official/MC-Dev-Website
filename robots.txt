@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard/
+Disallow: /creator/
+Disallow: /create/
+Disallow: /auth/
+
+Sitemap: https://mcdev.store/sitemap.xml

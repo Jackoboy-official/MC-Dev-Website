@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MC Dev — Launching July 20th</title>
+  <meta name="description" content="MC Dev — the zero-fee marketplace for Minecraft developers. Launching July 10, 2026. Join the waitlist.">
+  <meta property="og:title" content="MC Dev — Launching Soon">
+  <meta property="og:description" content="The zero-fee marketplace for Minecraft developers. Build it. Sell it. Keep it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mcdev.store/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    (function() {
+      firebase.initializeApp({
+        apiKey: "AIzaSyAr02CI4xCxf9TKoYStQhKn9LbeqrfmK-8",
+        authDomain: "mc-dev-6f0f2.firebaseapp.com",
+        projectId: "mc-dev-6f0f2",
+        storageBucket: "mc-dev-6f0f2.firebasestorage.app",
+        messagingSenderId: "447193776468",
+        appId: "1:447193776468:web:5edae07059a77279ffc8c1"
+      });
+      window.db = firebase.firestore();
+    })();
+  </script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #070808;
+      --surface: #0e100f;
+      --border: rgba(255,255,255,0.06);
+      --green: #1A8049;
+      --green-light: #22c55e;
+      --green-soft: rgba(26,128,73,0.08);
+      --text: #f0f2f0;
+      --text-secondary: #8a9a8a;
+      --text-dim: #505850;
+      --sans: 'Inter', -apple-system, sans-serif;
+      --radius: 12px;
+    }
+
+    html { height: 100%; }
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Subtle gradient accent ── */
+    .bg-glow {
+      position: fixed; top: -200px; left: 50%; width: 800px; height: 800px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(26,128,73,0.07) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+    }
+    .bg-glow-bottom {
+      position: fixed; bottom: -300px; left: 50%; width: 1000px; height: 600px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(26,128,73,0.04) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Main ── */
+    .main { position: relative; z-index: 1; width: 100%; max-width: 560px; text-align: center; }
+
+    /* ── Logo ── */
+    .logo { margin-bottom: 3rem; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .logo svg { width: 40px; height: 40px; }
+    .logo-text { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+    .logo-text span { color: var(--text-secondary); font-weight: 400; }
+
+    /* ── Heading ── */
+    .headline {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .headline .accent { color: var(--green-light); }
+
+    .subhead {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
+
+    /* ── Countdown ── */
+    .countdown-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 3rem;
+    }
+    .cd-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1rem;
+      min-width: 80px;
+      transition: border-color 0.3s;
+    }
+    .cd-block:hover { border-color: rgba(26,128,73,0.2); }
+    .cd-num {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 40px; height: 1px;
+      background: var(--border);
+      margin: 0 auto 2rem;
+    }
+
+    /* ── Email form ── */
+    .form-wrap { margin-bottom: 1rem; }
+    .email-form {
+      display: flex;
+      gap: 8px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .email-form input {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .email-form input::placeholder { color: var(--text-dim); }
+    .email-form input:focus { border-color: rgba(26,128,73,0.4); }
+    .email-form button {
+      padding: 12px 24px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .email-form button:hover {
+      background: #1e9654;
+      box-shadow: 0 0 24px rgba(26,128,73,0.25);
+    }
+    .email-form button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .form-note {
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      margin-top: 10px;
+    }
+
+    .form-msg {
+      font-size: 0.82rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+    .form-msg.success { color: var(--green-light); }
+    .form-msg.error { color: #ef4444; }
+
+    /* ── Already joined count ── */
+    .waitlist-count {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 1.5rem;
+    }
+    .waitlist-count strong { color: var(--text-secondary); font-weight: 600; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 4rem;
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+    .footer a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .footer a:hover { color: var(--text-secondary); }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      .countdown { gap: 8px; }
+      .cd-block { min-width: 64px; padding: 1rem 0.6rem; }
+      .cd-num { font-size: 1.5rem; }
+      .email-form { flex-direction: column; }
+      .email-form input, .email-form button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+  <div class="bg-glow-bottom"></div>
+
+  <div class="main">
+
+    <!-- Logo -->
+    <div class="logo">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="6" fill="#101210"/>
+        <path d="M6 10L13 16L6 22" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="15" y1="22" x2="26" y2="22" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="logo-text">MC Dev <span>Store</span></div>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="headline">
+      Keep what<br>you <span class="accent">create.</span>
+    </h1>
+    <p class="subhead">
+      The zero-fee marketplace for Minecraft developers.<br>
+      Launching July 20, 2026.
+    </p>
+
+    <!-- Countdown -->
+    <div class="countdown-label">Launching in</div>
+    <div class="countdown" id="countdown">
+      <div class="cd-block">
+        <div class="cd-num" id="cd-days">--</div>
+        <div class="cd-label">Days</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-hours">--</div>
+        <div class="cd-label">Hours</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-minutes">--</div>
+        <div class="cd-label">Minutes</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-seconds">--</div>
+        <div class="cd-label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Email signup -->
+    <div class="form-wrap">
+      <form class="email-form" id="waitlistForm" onsubmit="return false;">
+        <input type="email" id="emailInput" placeholder="Enter your email" required autocomplete="email" aria-label="Email address">
+        <button type="submit" id="submitBtn">Join waitlist</button>
+      </form>
+      <div class="form-note">Be the first to know when we go live. No spam, ever.</div>
+      <div class="form-msg" id="formMsg"></div>
+    </div>
+
+    <div class="waitlist-count" id="waitlistCount"></div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <a href="https://discord.gg/mcdev" target="_blank" rel="noopener">Discord</a>
+      <a href="https://x.com/mcdevstore" target="_blank" rel="noopener">X / Twitter</a>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Countdown to July 10, 2026 12:00 AM EST ──
+    var launchDate = new Date('2026-07-20T00:00:00-05:00').getTime();
+
+    function updateCountdown() {
+      var now = Date.now();
+      var diff = launchDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '0';
+        document.getElementById('cd-hours').textContent = '0';
+        document.getElementById('cd-minutes').textContent = '0';
+        document.getElementById('cd-seconds').textContent = '0';
+        document.querySelector('.countdown-label').textContent = "We're live!";
+        return;
+      }
+
+      var days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      var hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('cd-days').textContent = days;
+      document.getElementById('cd-hours').textContent = hours;
+      document.getElementById('cd-minutes').textContent = minutes;
+      document.getElementById('cd-seconds').textContent = seconds;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ── Waitlist form → Firebase ──
+    var form = document.getElementById('waitlistForm');
+    var input = document.getElementById('emailInput');
+    var btn = document.getElementById('submitBtn');
+    var msg = document.getElementById('formMsg');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var email = input.value.trim().toLowerCase();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.className = 'form-msg error';
+        msg.textContent = 'Please enter a valid email address.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Joining...';
+      msg.textContent = '';
+
+      // Check for duplicate first, then add
+      window.db.collection('waitlist')
+        .where('email', '==', email)
+        .get()
+        .then(function(snapshot) {
+          if (!snapshot.empty) {
+            msg.className = 'form-msg success';
+            msg.textContent = "You're already on the list! We'll be in touch.";
+            btn.textContent = 'Joined ✓';
+            return;
+          }
+
+          return window.db.collection('waitlist').add({
+            email: email,
+            joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            source: document.referrer || 'direct'
+          }).then(function() {
+            msg.className = 'form-msg success';
+            msg.textContent = "You're in! We'll email you when we launch.";
+            btn.textContent = 'Joined ✓';
+            input.value = '';
+            input.placeholder = 'You\'re on the list!';
+            input.disabled = true;
+            loadWaitlistCount();
+          });
+        })
+        .catch(function(err) {
+          console.error('Waitlist error:', err);
+          msg.className = 'form-msg error';
+          msg.textContent = 'Something went wrong. Please try again.';
+          btn.disabled = false;
+          btn.textContent = 'Join waitlist';
+        });
+    });
+
+    // ── Show waitlist count ──
+    function loadWaitlistCount() {
+      window.db.collection('waitlist').get().then(function(snapshot) {
+        var count = snapshot.size;
+        if (count > 0) {
+          document.getElementById('waitlistCount').innerHTML =
+            '<strong>' + count + '</strong> ' + (count === 1 ? 'developer has' : 'developers have') + ' joined the waitlist';
+        }
+      }).catch(function() {});
+    }
+    loadWaitlistCount();
+  </script>
+</body>
+</html>

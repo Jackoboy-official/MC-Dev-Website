@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed — MC Dev</title>
+  <meta name="description" content="Your MC Dev order confirmation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <main class="dash-page">
+    <div class="container">
+      <div class="confirmation-page-inner">
+
+        <div class="confirmation-status" id="confirmation-status">
+          <div class="confirmation-spinner"></div>
+          <p>Finalizing your order…</p>
+        </div>
+
+        <div class="confirmation-header" id="confirmation-header" style="display:none;">
+          <div class="confirmation-check">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h1>Payment confirmed</h1>
+          <p>Thanks for your purchase — here's your receipt.</p>
+        </div>
+
+        <div class="receipt-card" id="confirmation-receipt" style="display:none;">
+          <div class="receipt-header" id="receipt-header"></div>
+          <div id="receipt-items"></div>
+          <div class="receipt-total" id="receipt-total"></div>
+        </div>
+
+        <div class="confirmation-actions">
+          <a href="/home" class="btn btn-primary">Continue shopping</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
+</body>
+</html>

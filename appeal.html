@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC Dev — Appeal</title>
+  <meta name="description" content="Submit an appeal for your MC Dev account.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #070808; --surface: #0e100f; --surface-2: #141614;
+      --border: rgba(255,255,255,0.06); --border-focus: rgba(26,128,73,0.4);
+      --green: #1A8049; --green-light: #22c55e; --red: #dc2626;
+      --text: #f0f2f0; --text-secondary: #8a9a8a; --text-dim: #505850;
+      --sans: 'Inter', -apple-system, sans-serif; --radius: 12px;
+    }
+    html { height: 100%; }
+    body {
+      min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: var(--sans); display: flex; flex-direction: column;
+      align-items: center; padding: 3rem 1.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .bg-glow {
+      position: fixed; top: -200px; left: 50%; width: 800px; height: 800px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(26,128,73,0.05) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; width: 100%; max-width: 640px; }
+
+    /* Header */
+    .page-header {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 2.5rem;
+    }
+    .page-header svg { width: 36px; height: 36px; flex-shrink: 0; }
+    .page-header-text h1 {
+      font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em;
+    }
+    .page-header-text p {
+      font-size: 0.85rem; color: var(--text-secondary); margin-top: 2px;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem;
+    }
+    .section-title {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-dim); margin-bottom: 1rem;
+    }
+    .section p, .section li {
+      font-size: 0.88rem; color: var(--text-secondary); line-height: 1.75;
+    }
+    .section ul { padding-left: 1.2rem; margin-top: 0.5rem; }
+    .section li { margin-bottom: 0.4rem; }
+    .section li::marker { color: var(--text-dim); }
+
+    /* Ban info card */
+    .ban-info {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.5rem;
+    }
+    .ban-info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.4rem 0;
+    }
+    .ban-info-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+    .ban-info-label { font-size: 0.78rem; color: var(--text-dim); font-weight: 500; }
+    .ban-info-value { font-size: 0.85rem; color: var(--text); font-weight: 500; text-align: right; }
+    .ban-info-value.status-banned { color: var(--red); }
+    .ban-info-value.status-suspended { color: #eab308; }
+
+    /* Form */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-secondary); margin-bottom: 0.5rem;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%; padding: 10px 14px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-family: var(--sans); font-size: 0.88rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--border-focus);
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text-dim); }
+    .form-textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+    .form-select { cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23505850' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .form-select option { background: var(--surface); color: var(--text); }
+    .form-hint { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.4rem; }
+
+    /* Checkbox */
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 1.5rem; cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green);
+      cursor: pointer; flex-shrink: 0;
+    }
+    .checkbox-row label {
+      font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; cursor: pointer;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%; padding: 12px; background: var(--green); color: #fff;
+      border: none; border-radius: 10px; font-family: var(--sans);
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-submit:hover { background: #1e9654; box-shadow: 0 0 24px rgba(26,128,73,0.2); }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Success state */
+    .success-state {
+      text-align: center; padding: 3rem 1.5rem;
+    }
+    .success-icon {
+      width: 56px; height: 56px; margin: 0 auto 1.5rem;
+      background: rgba(26,128,73,0.1); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .success-icon svg { width: 24px; height: 24px; stroke: var(--green-light); }
+    .success-state h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .success-state p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 480px) {
+      body { padding: 2rem 1rem; }
+      .section { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="8" fill="#0e100f"/>
+        <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="rgba(255,255,255,0.06)"/>
+        <path d="M10 13L17.5 20.5L10 28" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="19" y1="28" x2="30" y2="28" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="page-header-text">
+        <h1>Account Appeal</h1>
+        <p>Review our policies and submit an appeal</p>
+      </div>
+    </div>
+
+    <!-- Appeal Form Section -->
+    <div id="appeal-form-container">
+
+      <!-- Ban Details -->
+      <div class="section">
+        <div class="section-title">Your Account Status</div>
+        <div class="ban-info">
+          <div class="ban-info-row">
+            <span class="ban-info-label">Status</span>
+            <span class="ban-info-value" id="appeal-status">—</span>
+          </div>
+          <div class="ban-info-row" id="reason-row" style="display:none;">
+            <span class="ban-info-label">Reason</span>
+            <span class="ban-info-value" id="appeal-reason">—</span>
+          </div>
+          <div class="ban-info-row" id="expires-row" style="display:none;">
+            <span class="ban-info-label">Expires</span>
+            <span class="ban-info-value" id="appeal-expires">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policies -->
+      <div class="section">
+        <div class="section-title">Our Enforcement Policy</div>
+        <p>MC Dev is committed to providing a safe, fair, and trustworthy marketplace for all Minecraft developers and users. To protect our community, we enforce the following standards:</p>
+        <ul>
+          <li><strong>No malicious software.</strong> Uploading mods, plugins, or files containing malware, backdoors, unauthorized data collection, or code that behaves differently than described is strictly prohibited.</li>
+          <li><strong>No pirated or stolen content.</strong> All content must be original work or used with proper licensing and attribution. DMCA violations are handled with zero tolerance.</li>
+          <li><strong>No inappropriate content.</strong> Sexually explicit, hateful, discriminatory, or excessively violent content is not permitted on our platform.</li>
+          <li><strong>No harassment or abuse.</strong> Threatening, harassing, or abusing other users — including creators, buyers, and staff — will result in immediate action.</li>
+          <li><strong>No fraud or manipulation.</strong> Fake reviews, fraudulent transactions, chargebacks with intent to defraud, and any form of marketplace manipulation are prohibited.</li>
+          <li><strong>No evasion.</strong> Creating alternate accounts to circumvent a ban or suspension will result in permanent action against all associated accounts.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Your Rights</div>
+        <p>Under our Terms of Service, MC Dev reserves the right to restrict, suspend, or permanently terminate any account that violates our community guidelines or terms. However, we believe in fairness:</p>
+        <ul>
+          <li>You have the right to <strong>understand why</strong> your account was actioned.</li>
+          <li>You have the right to <strong>submit one appeal</strong> per enforcement action.</li>
+          <li>Appeals are reviewed by our moderation team, typically within <strong>2–5 business days</strong>.</li>
+          <li>If your appeal is successful, your account will be reinstated and you will be notified via email.</li>
+          <li>If your appeal is denied, the decision is <strong>final</strong> unless new evidence is presented.</li>
+        </ul>
+      </div>
+
+      <!-- Appeal Form -->
+      <div class="section">
+        <div class="section-title">Submit an Appeal</div>
+
+        <div class="form-group">
+          <label class="form-label" for="appeal-type">Appeal Type</label>
+          <select class="form-select" id="appeal-type">
+            <option value="wrongful_action">I believe this action was made in error</option>
+            <option value="context">The action was based on a misunderstanding — I can provide context</option>
+            <option value="reformed">I acknowledge the violation and request a second chance</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="appeal-body">Your Appeal</label>
+          <textarea class="form-textarea" id="appeal-body" placeholder="Explain your situation clearly and honestly. Include any relevant details, context, or evidence that supports your case."></textarea>
+          <div class="form-hint">Be specific and respectful. Vague or abusive appeals will be dismissed.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="appeal-email">Contact Email</label>
+          <input class="form-input" type="email" id="appeal-email" placeholder="your@email.com">
+          <div class="form-hint">We'll use this to notify you of the appeal decision.</div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="appeal-acknowledge">
+          <label for="appeal-acknowledge">I understand that submitting a false or misleading appeal may result in further action against my account, and that the moderation team's final decision is binding.</label>
+        </div>
+
+        <button class="btn-submit" id="appeal-submit" disabled>Submit Appeal</button>
+      </div>
+    </div>
+
+    <!-- Success State -->
+    <div class="section hidden" id="appeal-success">
+      <div class="success-state">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2>Appeal Submitted</h2>
+        <p>Your appeal has been received and will be reviewed by our moderation team. You'll receive an email notification once a decision has been made. This typically takes 2–5 business days.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: 'AIzaSyAr02CI4xCxf9TKoYStQhKn9LbeqrfmK-8',
+      authDomain: 'mc-dev-6f0f2.firebaseapp.com',
+      projectId: 'mc-dev-6f0f2',
+      storageBucket: 'mc-dev-6f0f2.firebasestorage.app',
+      messagingSenderId: '447193776468',
+      appId: '1:447193776468:web:5edae07059a77279ffc8c1'
+    });
+
+    var db = firebase.firestore();
+    var auth = firebase.auth();
+
+    // Populate ban details from sessionStorage
+    var banReason = sessionStorage.getItem('mcdev_ban_reason');
+    var suspendReason = sessionStorage.getItem('mcdev_suspend_reason');
+    var suspendExpires = sessionStorage.getItem('mcdev_suspend_expires');
+
+    var statusEl = document.getElementById('appeal-status');
+    var reasonEl = document.getElementById('appeal-reason');
+
+    if (banReason) {
+      statusEl.textContent = 'Banned';
+      statusEl.classList.add('status-banned');
+      if (banReason) {
+        reasonEl.textContent = banReason;
+        document.getElementById('reason-row').style.display = '';
+      }
+    } else if (suspendReason) {
+      statusEl.textContent = 'Suspended';
+      statusEl.classList.add('status-suspended');
+      if (suspendReason) {
+        reasonEl.textContent = suspendReason;
+        document.getElementById('reason-row').style.display = '';
+      }
+      if (suspendExpires) {
+        var d = new Date(suspendExpires);
+        document.getElementById('appeal-expires').textContent = d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        document.getElementById('expires-row').style.display = '';
+      }
+    } else {
+      statusEl.textContent = 'Restricted';
+    }
+
+    // Pre-fill email from auth
+    auth.onAuthStateChanged(function (user) {
+      if (user && user.email) {
+        document.getElementById('appeal-email').value = user.email;
+      }
+    });
+
+    // Enable submit only when acknowledged
+    var checkbox = document.getElementById('appeal-acknowledge');
+    var submitBtn = document.getElementById('appeal-submit');
+    checkbox.addEventListener('change', function () {
+      submitBtn.disabled = !checkbox.checked;
+    });
+
+    // Submit appeal
+    submitBtn.addEventListener('click', function () {
+      var body = document.getElementById('appeal-body').value.trim();
+      var email = document.getElementById('appeal-email').value.trim();
+      var type = document.getElementById('appeal-type').value;
+
+      if (!body) { alert('Please explain your appeal.'); return; }
+      if (!email) { alert('Please provide a contact email.'); return; }
+      if (body.length < 20) { alert('Please provide more detail in your appeal.'); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      var user = auth.currentUser;
+      var appealData = {
+        uid: user ? user.uid : 'unknown',
+        email: email,
+        displayName: user ? (user.displayName || '') : '',
+        type: type,
+        body: body,
+        reason: banReason || suspendReason || '',
+        accountStatus: banReason ? 'banned' : (suspendReason ? 'suspended' : 'restricted'),
+        status: 'pending',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        reviewedBy: null,
+        reviewedAt: null,
+        resolution: null
+      };
+
+      db.collection('support_tickets').add(appealData).then(function () {
+        document.getElementById('appeal-form-container').classList.add('hidden');
+        document.getElementById('appeal-success').classList.remove('hidden');
+      }).catch(function (err) {
+        alert('Failed to submit appeal. Please try again later.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Appeal';
+        console.error('Appeal submit error:', err);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Development News & Updates | MC Dev</title>
+  <meta name="description" content="Stay updated with the latest Minecraft development news, platform updates, and creator stories from MC Dev. Read our blog for tips and announcements.">
+  <link rel="canonical" href="https://mcdev.store/news">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="News & Updates | MC Dev — Minecraft Developer Blog">
+  <meta property="og:description" content="Platform announcements, development tips, and stories from the MC Dev community.">
+  <meta property="og:url" content="https://mcdev.store/news">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Minecraft Dev News | MC Dev Blog">
+  <meta name="twitter:description" content="Latest announcements, updates, and creator stories from the Minecraft developer marketplace.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/blog.css">
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+
+  <!-- ===== NEWS HERO ===== -->
+  <section class="blog-hero">
+    <div class="container">
+      <h1>News</h1>
+      <p class="blog-hero-sub">Platform announcements, updates, and stories from the MC Dev team.</p>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED STORY ===== -->
+  <section class="blog-featured" id="featured-section">
+    <div class="container" id="featured-container">
+      <div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:0.88rem;">
+        Loading featured story…
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWS GRID ===== -->
+  <section class="blog-grid-section">
+    <div class="container">
+
+      <div class="blog-filters">
+        <button class="filter-pill active" data-cat="all">All</button>
+        <button class="filter-pill" data-cat="announcements">Announcements</button>
+        <button class="filter-pill" data-cat="updates">Platform Updates</button>
+        <button class="filter-pill" data-cat="features">New Features</button>
+        <button class="filter-pill" data-cat="community">Community</button>
+      </div>
+
+      <div class="blog-grid" id="news-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-3);font-size:0.88rem;">
+          Loading articles…
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+
+  <script>
+  /* ============================================================
+     News Page — Dynamic Firestore Article Loader
+     Style: var, .then(), no const/let/async/arrow
+     ============================================================ */
+  (function () {
+    'use strict';
+
+    var db = firebase.firestore();
+    var featuredContainer = document.getElementById('featured-container');
+    var newsGrid = document.getElementById('news-grid');
+    var featuredSection = document.getElementById('featured-section');
+    var filterPills = document.querySelectorAll('.filter-pill');
+    var allCards = [];
+    var activeCat = 'all';
+
+    // ── Helpers ──────────────────────────────────────────────
+
+    function formatDate(ts) {
+      if (!ts) return '';
+      var d = ts.toDate ? ts.toDate() : new Date(ts);
+      var months = [
+        'Jan','Feb','Mar','Apr','May','Jun',
+        'Jul','Aug','Sep','Oct','Nov','Dec'
+      ];
+      return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(str));
+      return div.innerHTML;
+    }
+
+    // ── Render Featured Card ─────────────────────────────────
+
+    function renderFeatured(doc) {
+      var d = doc.data();
+      var html = '';
+      html += '<a href="/news/article?id=' + doc.id + '" class="featured-card">';
+      if (d.coverImage) {
+        html += '  <div class="featured-card-image" style="background-image:url(' + escapeHtml(d.coverImage) + ')"></div>';
+      } else {
+        html += '  <div class="featured-card-placeholder"><span class="placeholder-label">' + escapeHtml(d.category || 'News') + '</span></div>';
+      }
+      html += '  <div class="featured-card-content">';
+      html += '    <span class="blog-tag">' + escapeHtml(d.category || '') + '</span>';
+      html += '    <h2>' + escapeHtml(d.title || '') + '</h2>';
+      html += '    <p class="featured-excerpt">' + escapeHtml(d.excerpt || '') + '</p>';
+      html += '    <div class="featured-footer">';
+      html += '      <span class="featured-date">' + formatDate(d.publishedAt) + '</span>';
+      html += '      <span class="read-more">Read more →</span>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '</a>';
+      featuredContainer.innerHTML = html;
+    }
+
+    // ── Render Article Card ──────────────────────────────────
+
+    function buildCard(doc, index) {
+      var d = doc.data();
+      var card = document.createElement('a');
+      card.href = '/news/article?id=' + doc.id;
+      card.className = 'blog-card';
+      card.setAttribute('data-category', (d.category || '').toLowerCase());
+
+      // Assign layout variant based on position
+      if (index === 0) {
+        card.className += ' card-lead';
+      } else if (index === 1 || index === 2) {
+        card.className += ' card-secondary';
+      } else {
+        card.className += ' card-standard';
+      }
+
+      var html = '';
+      if (d.coverImage) {
+        html += '<div class="blog-card-img" style="background-image:url(' + escapeHtml(d.coverImage) + ')"></div>';
+      } else {
+        html += '<div class="blog-card-placeholder"><span class="placeholder-label">' + escapeHtml(d.category || 'News') + '</span></div>';
+      }
+      html += '<div class="blog-card-body">';
+      html += '  <span class="blog-tag">' + escapeHtml(d.category || '') + '</span>';
+      html += '  <h3 class="blog-card-title">' + escapeHtml(d.title || '') + '</h3>';
+      html += '  <p class="blog-card-excerpt">' + escapeHtml(d.excerpt || '') + '</p>';
+      html += '  <div class="blog-card-meta">';
+      html += '    <span class="meta-author">' + escapeHtml(d.authorName || 'MC Dev Team') + '</span>';
+      html += '    <span class="meta-date">' + formatDate(d.publishedAt) + '</span>';
+      html += '  </div>';
+      html += '</div>';
+
+      card.innerHTML = html;
+      return card;
+    }
+
+    // ── Empty State ──────────────────────────────────────────
+
+    function showEmpty(msg) {
+      var html = '';
+      html += '<div style="grid-column:1/-1;text-align:center;padding:60px 20px;">';
+      html += '  <div style="font-size:2.4rem;margin-bottom:12px;">📰</div>';
+      html += '  <p style="color:var(--text-2);font-size:0.95rem;font-weight:500;margin-bottom:6px;">' + escapeHtml(msg || 'No articles yet') + '</p>';
+      html += '  <p style="color:var(--text-3);font-size:0.84rem;">Check back soon for news and updates.</p>';
+      html += '</div>';
+      newsGrid.innerHTML = html;
+    }
+
+    // ── Category Filtering ───────────────────────────────────
+
+    function filterCards() {
+      var visibleCount = 0;
+      for (var i = 0; i < allCards.length; i++) {
+        var cardCat = (allCards[i].getAttribute('data-category') || '').toLowerCase();
+        var show = activeCat === 'all' || cardCat === activeCat;
+        allCards[i].style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      }
+      if (visibleCount === 0 && allCards.length > 0) {
+        // Show inline empty for this filter
+        var existing = document.getElementById('filter-empty');
+        if (!existing) {
+          var emptyDiv = document.createElement('div');
+          emptyDiv.id = 'filter-empty';
+          emptyDiv.style.cssText = 'grid-column:1/-1;text-align:center;padding:40px 20px;';
+          emptyDiv.innerHTML = '<p style="color:var(--text-3);font-size:0.88rem;">No articles in this category yet.</p>';
+          newsGrid.appendChild(emptyDiv);
+        }
+      } else {
+        var fe = document.getElementById('filter-empty');
+        if (fe) fe.parentNode.removeChild(fe);
+      }
+    }
+
+    function initFilters() {
+      for (var i = 0; i < filterPills.length; i++) {
+        (function (pill) {
+          pill.addEventListener('click', function () {
+            for (var j = 0; j < filterPills.length; j++) {
+              filterPills[j].classList.remove('active');
+            }
+            pill.classList.add('active');
+            activeCat = pill.getAttribute('data-cat') || 'all';
+            filterCards();
+          });
+        })(filterPills[i]);
+      }
+    }
+
+    // ── Load Articles from Firestore ─────────────────────────
+
+    function loadArticles() {
+      db.collection('news_articles')
+        .where('status', '==', 'published')
+        .get()
+        .then(function (snapshot) {
+          if (snapshot.empty) {
+            featuredContainer.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:0.88rem;">No featured stories yet.</div>';
+            showEmpty('No news articles published yet');
+            return;
+          }
+
+          // Sort by publishedAt descending (client-side)
+          var docs = [];
+          snapshot.forEach(function (doc) {
+            docs.push(doc);
+          });
+          docs.sort(function (a, b) {
+            var aTime = a.data().publishedAt ? (a.data().publishedAt.toMillis ? a.data().publishedAt.toMillis() : new Date(a.data().publishedAt).getTime()) : 0;
+            var bTime = b.data().publishedAt ? (b.data().publishedAt.toMillis ? b.data().publishedAt.toMillis() : new Date(b.data().publishedAt).getTime()) : 0;
+            return bTime - aTime;
+          });
+
+          // Find and render featured article
+          var featuredDoc = null;
+          for (var i = 0; i < docs.length; i++) {
+            if (docs[i].data().featured === true) {
+              featuredDoc = docs[i];
+              break;
+            }
+          }
+
+          if (featuredDoc) {
+            renderFeatured(featuredDoc);
+          } else {
+            // Hide featured section if no featured article
+            featuredSection.style.display = 'none';
+          }
+
+          // Render grid cards (exclude the featured article)
+          newsGrid.innerHTML = '';
+          var gridDocs = [];
+          for (var k = 0; k < docs.length; k++) {
+            if (featuredDoc && docs[k].id === featuredDoc.id) continue;
+            gridDocs.push(docs[k]);
+          }
+
+          if (gridDocs.length === 0) {
+            showEmpty('No additional articles published yet');
+            return;
+          }
+
+          for (var m = 0; m < gridDocs.length; m++) {
+            var card = buildCard(gridDocs[m], m);
+            newsGrid.appendChild(card);
+            allCards.push(card);
+          }
+
+          initFilters();
+        })
+        .catch(function (err) {
+          console.error('Failed to load news articles:', err);
+          featuredContainer.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:0.88rem;">No featured stories yet.</div>';
+          showEmpty('Unable to load articles. Please try again later.');
+        });
+    }
+
+    // ── Init ─────────────────────────────────────────────────
+    loadArticles();
+
+  })();
+  </script>
+</body>
+</html>

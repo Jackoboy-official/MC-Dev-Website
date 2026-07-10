@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Center — Minecraft Plugin Support | MC Dev</title>
+  <meta name="description" content="Get help with MC Dev. Browse help categories, find answers to common questions, or contact our support team.">
+  <link rel="canonical" href="https://mcdev.store/support">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Help Center — Minecraft Plugin Support | MC Dev">
+  <meta property="og:description" content="Get help with MC Dev. Browse help categories, find answers to common questions, or contact our support team.">
+  <meta property="og:url" content="https://mcdev.store/support">
+  <meta property="og:image" content="/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Help Center — Minecraft Plugin Support | MC Dev">
+  <meta name="twitter:description" content="Get help with MC Dev. Browse help categories, find answers to common questions, or contact our support team.">
+  <meta name="twitter:image" content="/assets/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/support.css">
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== HERO ===== -->
+  <section class="support-hero">
+    <div class="container">
+      <div class="support-hero-inner">
+        <span class="label">Support</span>
+        <h1>How can we help?</h1>
+        <div class="support-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search for help...">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MY SUPPORT TICKETS ===== -->
+  <style>
+    .support-tickets { padding: 0 0 60px; border-bottom: 1px solid var(--border); display: none; }
+    .support-tickets.st-visible { display: block; }
+    .st-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .st-header h2 { font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .st-list { display: flex; flex-direction: column; gap: 12px; }
+    .st-empty { text-align: center; padding: 48px 24px; color: var(--text-2); font-size: 0.92rem; }
+    .st-empty svg { display: block; margin: 0 auto 16px; color: var(--text-3); }
+    .st-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color 0.3s ease; }
+    .st-card:hover { border-color: var(--border-hover); }
+    .st-card-header { padding: 20px 24px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .st-card-left { flex: 1; min-width: 0; }
+    .st-card-subject { font-family: var(--display); font-weight: 600; font-size: 0.95rem; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-card-meta { font-size: 0.78rem; color: var(--text-3); margin-top: 4px; }
+    .st-card-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .st-badge { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+    .st-badge-open { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .st-badge-pending { background: rgba(234,179,8,0.15); color: #facc15; }
+    .st-badge-in_progress { background: rgba(234,179,8,0.15); color: #facc15; }
+    .st-badge-resolved { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .st-badge-closed { background: rgba(255,255,255,0.08); color: var(--text-3); }
+    .st-chevron { color: var(--text-3); transition: transform 0.3s var(--ease); flex-shrink: 0; }
+    .st-card.st-expanded .st-chevron { transform: rotate(180deg); }
+    .st-card-body { display: none; padding: 0 24px 24px; border-top: 1px solid var(--border); }
+    .st-card.st-expanded .st-card-body { display: block; }
+    .st-desc { font-size: 0.88rem; color: var(--text-2); line-height: 1.7; padding-top: 20px; margin-bottom: 20px; white-space: pre-wrap; }
+    .st-thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+    .st-thread::-webkit-scrollbar { width: 4px; }
+    .st-thread::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 4px; }
+    .st-msg { max-width: 80%; padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; line-height: 1.6; }
+    .st-msg-user { align-self: flex-end; background: var(--grove-800); border: 1px solid var(--grove-700); }
+    .st-msg-admin { align-self: flex-start; background: var(--bg-raised); border: 1px solid var(--border); }
+    .st-msg-user .st-msg-sender { color: var(--grove-400); }
+    .st-msg-admin .st-msg-sender { color: var(--text-3); }
+    .st-msg-sender { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 4px; }
+    .st-msg-text { color: var(--text-1); white-space: pre-wrap; }
+    .st-msg-time { font-size: 0.72rem; color: var(--text-3); margin-top: 4px; }
+    .st-reply { display: flex; gap: 10px; align-items: flex-end; }
+    .st-reply textarea { flex: 1; background: var(--bg-raised); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: var(--body); font-size: 0.85rem; color: var(--text-1); resize: vertical; min-height: 44px; max-height: 140px; outline: none; transition: border-color 0.3s ease; }
+    .st-reply textarea:focus { border-color: var(--grove-500); }
+    .st-reply textarea::placeholder { color: var(--text-3); }
+    .st-no-msgs { text-align: center; padding: 20px; color: var(--text-3); font-size: 0.82rem; }
+
+    /* Modal */
+    .st-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .st-overlay.st-show { display: flex; }
+    .st-modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+    .st-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 0; }
+    .st-modal-header h3 { font-family: var(--display); font-size: 1.15rem; font-weight: 700; }
+    .st-modal-close { background: none; border: none; color: var(--text-3); cursor: pointer; padding: 4px; }
+    .st-modal-close:hover { color: var(--text-1); }
+    .st-modal-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .st-field label { display: block; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2); margin-bottom: 6px; }
+    .st-field input, .st-field select, .st-field textarea { width: 100%; background: var(--bg-raised); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-family: var(--body); font-size: 0.88rem; color: var(--text-1); outline: none; transition: border-color 0.3s ease; }
+    .st-field input:focus, .st-field select:focus, .st-field textarea:focus { border-color: var(--grove-500); }
+    .st-field select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238A8880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    .st-field select option { background: var(--bg-card); color: var(--text-1); }
+    .st-field textarea { resize: vertical; min-height: 100px; }
+    .st-field input::placeholder, .st-field textarea::placeholder { color: var(--text-3); }
+    .st-actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+
+    .st-loading { text-align: center; padding: 32px; color: var(--text-3); font-size: 0.85rem; }
+
+    @media (max-width: 640px) {
+      .st-header { flex-direction: column; align-items: flex-start; }
+      .st-card-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .st-card-right { align-self: flex-start; }
+      .st-msg { max-width: 92%; }
+      .st-reply { flex-direction: column; }
+      .st-reply .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+
+  <section class="support-tickets" id="supportTickets">
+    <div class="container">
+      <div class="st-header">
+        <h2>My Support Tickets</h2>
+        <button class="btn btn-primary" id="stNewTicketBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Ticket
+        </button>
+      </div>
+      <div class="st-list" id="stList">
+        <div class="st-loading" id="stLoading">Loading your tickets…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Ticket Modal -->
+  <div class="st-overlay" id="stOverlay">
+    <div class="st-modal">
+      <div class="st-modal-header">
+        <h3>New Support Ticket</h3>
+        <button class="st-modal-close" id="stModalClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="st-modal-body">
+        <div class="st-field">
+          <label for="stSubject">Subject</label>
+          <input type="text" id="stSubject" placeholder="Brief summary of your issue">
+        </div>
+        <div class="st-field">
+          <label for="stCategory">Category</label>
+          <select id="stCategory">
+            <option value="General">General</option>
+            <option value="Billing">Billing</option>
+            <option value="Technical">Technical</option>
+            <option value="Abuse Report">Abuse Report</option>
+          </select>
+        </div>
+
+        <div class="st-field">
+          <label for="stDesc">Description</label>
+          <textarea id="stDesc" placeholder="Describe your issue in detail…"></textarea>
+        </div>
+        <div class="st-actions">
+          <button class="btn btn-outline" id="stCancelBtn">Cancel</button>
+          <button class="btn btn-primary" id="stSubmitBtn">Submit Ticket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HELP CATEGORIES ===== -->
+  <section class="support-categories">
+    <div class="container">
+      <div class="categories-grid">
+
+        <div class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Getting Started</h3>
+          <p>Set up your account, explore the marketplace, and make your first purchase.</p>
+        </div>
+
+        <div class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3>Buying and Downloads</h3>
+          <p>Learn how to purchase plugins, download files, and manage your library.</p>
+        </div>
+
+        <div class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h3>Selling and Payouts</h3>
+          <p>Upload your plugins, set pricing, and understand how payouts work.</p>
+        </div>
+
+        <div class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Account and Security</h3>
+          <p>Manage your profile, security settings, and account preferences.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="support-faq">
+    <div class="container">
+      <h2>Frequently asked questions</h2>
+      <div class="support-faq-list">
+
+        <details>
+          <summary>How do I download a plugin?</summary>
+          <div class="support-faq-answer">After purchasing a plugin, navigate to your Library in your account dashboard. Click the download button next to the plugin you want to install. All purchased plugins remain in your library permanently for re-download at any time.</div>
+        </details>
+
+        <details>
+          <summary>How do refunds work?</summary>
+          <div class="support-faq-answer">We offer a 7-day refund policy for all purchases. If a plugin does not work as described or you encounter a technical issue that the creator cannot resolve, you can request a refund through your purchase history. Refunds are processed within 3-5 business days.</div>
+        </details>
+
+        <details>
+          <summary>How do I become a verified creator?</summary>
+          <div class="support-faq-answer">Creator verification happens through our tiered system. New creators start at the Base tier. As you build a track record of quality uploads, positive reviews, and community engagement, you can apply for Proven and Expert verification levels. Each tier unlocks additional features and visibility.</div>
+        </details>
+
+        <details>
+          <summary>Is my payment information secure?</summary>
+          <div class="support-faq-answer">Absolutely. MC Dev uses industry-standard encryption and never stores your full payment details on our servers. All transactions are processed through PCI-compliant payment providers. We also support two-factor authentication for an additional layer of account security.</div>
+        </details>
+
+        <details>
+          <summary>How do I upload a plugin?</summary>
+          <div class="support-faq-answer">Log into your creator dashboard and click Upload New Product. You can upload your plugin JAR file, add a description, set your price, specify compatibility information, and add screenshots. Every upload goes through our automated security scan before being published.</div>
+        </details>
+
+        <details>
+          <summary>What are the platform fees?</summary>
+          <div class="support-faq-answer">MC Dev charges zero platform fees on all plans. Whether you use our Free, Pro, or Pro Max plan, you keep 100% of your sales revenue. We sustain the platform through optional premium subscriptions, not by taxing your earnings.</div>
+        </details>
+
+        <details>
+          <summary>How do payouts work?</summary>
+          <div class="support-faq-answer">Payouts are processed weekly for creators with a minimum balance of $10. We support direct bank transfers, PayPal, and select cryptocurrency wallets. You can configure your preferred payout method and schedule in your creator dashboard settings.</div>
+        </details>
+
+        <details>
+          <summary>How do I contact support?</summary>
+          <div class="support-faq-answer">You can reach our support team by emailing support@mcdev.store. For faster responses, join our Discord community where our team and fellow creators are available to help. Pro and Pro Max subscribers receive priority support with faster response times.</div>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="support-contact">
+    <div class="container">
+      <div class="support-contact-card">
+        <h2>Still need help?</h2>
+        <p>Our support team is here for you.</p>
+        <div class="contact-links">
+          <a href="mailto:support@mcdev.store" class="btn btn-white btn-lg">Email support</a>
+          <a href="#" class="btn btn-outline btn-lg">Join Discord</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+
+  <!-- Support Tickets Logic -->
+  <script>
+  (function () {
+    'use strict';
+
+    var escapeHTML = MCDev.escapeHTML;
+    var toast      = MCDev.toast;
+
+    // ── DOM refs ──
+    var section     = document.getElementById('supportTickets');
+    var listEl      = document.getElementById('stList');
+    var loadingEl   = document.getElementById('stLoading');
+    var overlay     = document.getElementById('stOverlay');
+    var newBtn      = document.getElementById('stNewTicketBtn');
+    var closeBtn    = document.getElementById('stModalClose');
+    var cancelBtn   = document.getElementById('stCancelBtn');
+    var submitBtn   = document.getElementById('stSubmitBtn');
+    var fSubject    = document.getElementById('stSubject');
+    var fCategory   = document.getElementById('stCategory');
+    var fDesc       = document.getElementById('stDesc');
+
+    // ── Helpers ──
+    function statusLabel(s) {
+      var map = {
+        open: 'Open', pending: 'Pending', in_progress: 'In Progress',
+        resolved: 'Resolved', closed: 'Closed'
+      };
+      return map[s] || s || 'Open';
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '—';
+      var d = ts.toDate ? ts.toDate() : new Date(ts);
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var hr = d.getHours(); var min = d.getMinutes();
+      var ampm = hr >= 12 ? 'PM' : 'AM';
+      hr = hr % 12 || 12;
+      return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() +
+             ' · ' + hr + ':' + (min < 10 ? '0' : '') + min + ' ' + ampm;
+    }
+
+    // ── Modal ──
+    function openModal() { overlay.classList.add('st-show'); }
+    function closeModal() {
+      overlay.classList.remove('st-show');
+      fSubject.value = ''; fCategory.value = 'General';
+      fDesc.value = '';
+    }
+
+    newBtn.addEventListener('click', openModal);
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeModal();
+    });
+
+    // ── Submit ticket ──
+    submitBtn.addEventListener('click', function () {
+      var subject = fSubject.value.trim();
+      var desc    = fDesc.value.trim();
+      if (!subject) { toast('Please enter a subject.', true); return; }
+      if (!desc)    { toast('Please enter a description.', true); return; }
+
+      var user = firebase.auth().currentUser;
+      if (!user) { toast('You must be logged in.', true); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+
+      var priorityMap = { 'Abuse Report': 'high', 'Technical': 'medium', 'Billing': 'medium', 'General': 'low' };
+
+      var ticketData = {
+        subject:     subject,
+        description: desc,
+        category:    fCategory.value,
+        priority:    priorityMap[fCategory.value] || 'low',
+        status:      'open',
+        userId:      user.uid,
+        userName:    user.displayName || '',
+        userEmail:   user.email || '',
+        createdAt:   firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:   firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      firebase.firestore().collection('support_tickets').add(ticketData)
+        .then(function () {
+          toast('Ticket submitted successfully!');
+          closeModal();
+          loadTickets(user.uid);
+        })
+        .catch(function (err) {
+          console.error('[Tickets] Submit failed:', err);
+          toast('Failed to submit ticket. Please try again.', true);
+        })
+        .then(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Ticket';
+        });
+    });
+
+    // ── Load tickets (merge two queries) ──
+    function loadTickets(uid) {
+      loadingEl.style.display = 'block';
+
+      var q1 = firebase.firestore().collection('support_tickets')
+        .where('userId', '==', uid).get();
+      var q2 = firebase.firestore().collection('support_tickets')
+        .where('uid', '==', uid).get();
+
+      Promise.all([q1, q2])
+        .then(function (results) {
+          var seen = {};
+          var tickets = [];
+
+          results.forEach(function (snap) {
+            snap.forEach(function (doc) {
+              if (!seen[doc.id]) {
+                seen[doc.id] = true;
+                var d = doc.data();
+                d._id = doc.id;
+                tickets.push(d);
+              }
+            });
+          });
+
+          // Sort newest first
+          tickets.sort(function (a, b) {
+            var ta = a.createdAt ? (a.createdAt.seconds || 0) : 0;
+            var tb = b.createdAt ? (b.createdAt.seconds || 0) : 0;
+            return tb - ta;
+          });
+
+          renderTickets(tickets);
+        })
+        .catch(function (err) {
+          console.error('[Tickets] Load failed:', err);
+          loadingEl.textContent = 'Failed to load tickets.';
+        });
+    }
+
+    // ── Render ticket list ──
+    function renderTickets(tickets) {
+      loadingEl.style.display = 'none';
+
+      // Remove old cards
+      var old = listEl.querySelectorAll('.st-card, .st-empty');
+      for (var i = 0; i < old.length; i++) old[i].remove();
+
+      if (tickets.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'st-empty';
+        empty.innerHTML =
+          '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' +
+          '<p>No tickets yet. Click <strong>New Ticket</strong> to create one.</p>';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (var t = 0; t < tickets.length; t++) {
+        listEl.appendChild(buildCard(tickets[t]));
+      }
+    }
+
+    // ── Build a single ticket card ──
+    function buildCard(ticket) {
+      var status = ticket.status || 'open';
+      var card = document.createElement('div');
+      card.className = 'st-card';
+      card.setAttribute('data-id', ticket._id);
+
+      var created = formatDate(ticket.createdAt);
+      var updated = formatDate(ticket.updatedAt);
+      var subjectText = escapeHTML(ticket.subject || '(No subject)');
+
+      card.innerHTML =
+        '<div class="st-card-header">' +
+          '<div class="st-card-left">' +
+            '<div class="st-card-subject">' + subjectText + '</div>' +
+            '<div class="st-card-meta">Opened ' + created + '</div>' +
+          '</div>' +
+          '<div class="st-card-right">' +
+            '<span class="st-badge st-badge-' + escapeHTML(status) + '">' + statusLabel(status) + '</span>' +
+            '<svg class="st-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+          '</div>' +
+        '</div>' +
+        '<div class="st-card-body">' +
+          '<div class="st-desc">' + escapeHTML(ticket.description || '') + '</div>' +
+          '<div class="st-badge st-badge-' + escapeHTML(status) + '" style="display:inline-block;margin-bottom:16px;">' + statusLabel(status) + '</div>' +
+          '<div style="font-size:0.78rem;color:var(--text-3);margin-bottom:16px;">Last updated: ' + updated + '</div>' +
+          '<div class="st-thread" id="thread-' + ticket._id + '">' +
+            '<div class="st-loading">Loading messages…</div>' +
+          '</div>' +
+          '<div class="st-reply">' +
+            '<textarea placeholder="Type your reply…" id="reply-' + ticket._id + '"></textarea>' +
+            '<button class="btn btn-primary btn-sm" data-ticket="' + ticket._id + '">Send</button>' +
+          '</div>' +
+        '</div>';
+
+      // Toggle expand
+      var header = card.querySelector('.st-card-header');
+      header.addEventListener('click', function () {
+        var wasExpanded = card.classList.contains('st-expanded');
+        card.classList.toggle('st-expanded');
+        if (!wasExpanded) loadMessages(ticket._id);
+      });
+
+      // Send reply
+      var sendBtn = card.querySelector('.st-reply .btn');
+      sendBtn.addEventListener('click', function () {
+        sendReply(ticket._id, sendBtn);
+      });
+
+      return card;
+    }
+
+    // ── Load messages for a ticket ──
+    function loadMessages(ticketId) {
+      var threadEl = document.getElementById('thread-' + ticketId);
+      if (!threadEl) return;
+
+      firebase.firestore()
+        .collection('support_tickets').doc(ticketId)
+        .collection('messages')
+        .orderBy('createdAt', 'asc')
+        .get()
+        .then(function (snap) {
+          threadEl.innerHTML = '';
+
+          if (snap.empty) {
+            threadEl.innerHTML = '<div class="st-no-msgs">No messages yet. Send a reply to start the conversation.</div>';
+            return;
+          }
+
+          snap.forEach(function (doc) {
+            var m = doc.data();
+            var role = m.senderRole || 'user';
+            var isAdmin = role === 'admin' || role === 'staff';
+
+            var msgDiv = document.createElement('div');
+            msgDiv.className = 'st-msg ' + (isAdmin ? 'st-msg-admin' : 'st-msg-user');
+            msgDiv.innerHTML =
+              '<div class="st-msg-sender">' + escapeHTML(m.senderName || role) + '</div>' +
+              '<div class="st-msg-text">' + escapeHTML(m.text || m.message || '') + '</div>' +
+              '<div class="st-msg-time">' + formatDate(m.createdAt) + '</div>';
+            threadEl.appendChild(msgDiv);
+          });
+
+          threadEl.scrollTop = threadEl.scrollHeight;
+        })
+        .catch(function (err) {
+          console.error('[Tickets] Messages load failed:', err);
+          threadEl.innerHTML = '<div class="st-no-msgs">Failed to load messages.</div>';
+        });
+    }
+
+    // ── Send reply ──
+    function sendReply(ticketId, btn) {
+      var textarea = document.getElementById('reply-' + ticketId);
+      if (!textarea) return;
+      var text = textarea.value.trim();
+      if (!text) { toast('Please type a message.', true); return; }
+
+      var user = firebase.auth().currentUser;
+      if (!user) { toast('You must be logged in.', true); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      var msgData = {
+        text:       text,
+        senderRole: 'user',
+        senderName: user.displayName || user.email || 'You',
+        senderId:   user.uid,
+        createdAt:  firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      var ticketRef = firebase.firestore().collection('support_tickets').doc(ticketId);
+
+      ticketRef.collection('messages').add(msgData)
+        .then(function () {
+          return ticketRef.update({
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        })
+        .then(function () {
+          textarea.value = '';
+          loadMessages(ticketId);
+          toast('Reply sent!');
+        })
+        .catch(function (err) {
+          console.error('[Tickets] Reply failed:', err);
+          toast('Failed to send reply.', true);
+        })
+        .then(function () {
+          btn.disabled = false;
+          btn.textContent = 'Send';
+        });
+    }
+
+    // ── Init: wait for auth ──
+    MCDev.onReady(function () {
+      var user = firebase.auth().currentUser;
+      if (user) {
+        section.classList.add('st-visible');
+        loadTickets(user.uid);
+      }
+    });
+  })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I download a plugin?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "After purchasing a plugin, navigate to your Library in your account dashboard. Click the download button next to the plugin you want to install. All purchased plugins remain in your library permanently for re-download at any time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do refunds work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We offer a 7-day refund policy for all purchases. If a plugin does not work as described or you encounter a technical issue that the creator cannot resolve, you can request a refund through your purchase history. Refunds are processed within 3-5 business days."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I become a verified creator?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Creator verification happens through our tiered system. New creators start at the Base tier. As you build a track record of quality uploads, positive reviews, and community engagement, you can apply for Proven and Expert verification levels. Each tier unlocks additional features and visibility."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is my payment information secure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Absolutely. MC Dev uses industry-standard encryption and never stores your full payment details on our servers. All transactions are processed through PCI-compliant payment providers. We also support two-factor authentication for an additional layer of account security."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I upload a plugin?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Log into your creator dashboard and click Upload New Product. You can upload your plugin JAR file, add a description, set your price, specify compatibility information, and add screenshots. Every upload goes through our automated security scan before being published."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the platform fees?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MC Dev charges zero platform fees on all plans. Whether you use our Free, Pro, or Pro Max plan, you keep 100% of your sales revenue. We sustain the platform through optional premium subscriptions, not by taxing your earnings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do payouts work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Payouts are processed weekly for creators with a minimum balance of $10. We support direct bank transfers, PayPal, and select cryptocurrency wallets. You can configure your preferred payout method and schedule in your creator dashboard settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I contact support?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can reach our support team by emailing support@mcdev.store. For faster responses, join our Discord community where our team and fellow creators are available to help. Pro and Pro Max subscribers receive priority support with faster response times."
+        }
+      }
+    ]
+  }
+  </script>
+</body>
+</html>

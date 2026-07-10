@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+      );
+    }
+    function isModerator() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.moderator == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'moderator']
+      );
+    }
+    // Only the keys whose VALUE actually changed are checked — safe for
+    // callers (like MCDev.auth.setUser()) that round-trip an entire cached
+    // object on every save, since unchanged keys are not "affected".
+    function onlyAffects(allowedKeys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
+    }
+
+    // ── Username reservations ──
+    match /usernames/{username} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    // ── User profiles ──
+    match /users/{userId} {
+      allow read: if true;
+
+      // Only safe, non-privileged fields may be set at signup; role/banned/
+      // suspended/isCreator must always start at their default values.
+      allow create: if isAuthenticated() && request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'username', 'usernameLower', 'email', 'name', 'displayName', 'avatar', 'createdAt',
+          'role', 'banned', 'suspended', 'isCreator'
+        ]) &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
+        (!('banned' in request.resource.data) || request.resource.data.banned == false) &&
+        (!('suspended' in request.resource.data) || request.resource.data.suspended == false) &&
+        (!('isCreator' in request.resource.data) || request.resource.data.isCreator == false);
+
+      allow update: if isAdmin() || (
+        isOwner(userId) && onlyAffects([
+          'name', 'email', 'avatar', 'bio', 'extendedBio', 'links', 'storefront',
+          'skills', 'availability', 'calendarSlots', 'calendarUpdatedAt', 'updatedAt'
+        ])
+      ) || (
+        // Narrow self-service auto-unsuspend: only allowed once the stored
+        // suspension has actually expired, and only clears those 3 fields.
+        isOwner(userId) &&
+        onlyAffects(['suspended', 'suspendReason', 'suspendExpiresAt']) &&
+        request.resource.data.suspended == false &&
+        request.resource.data.suspendReason == '' &&
+        request.resource.data.suspendExpiresAt == null &&
+        resource.data.suspendExpiresAt is timestamp &&
+        resource.data.suspendExpiresAt <= request.time
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // ── Products (plugins, mods, etc.) ──
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorId == request.auth.uid &&
+        (isAdmin() || request.resource.data.status == 'pending_review');
+      allow update: if isAdmin() || (
+        resource.data.creatorId == request.auth.uid &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.creatorId == resource.data.creatorId
+      );
+      allow delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
+    }
+
+    // ── Services ──
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorId == request.auth.uid &&
+        (isAdmin() || request.resource.data.status == 'pending_review');
+      allow update: if isAdmin() || (
+        resource.data.creatorId == request.auth.uid &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.creatorId == resource.data.creatorId
+      );
+      allow delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
+    }
+
+    // ── Mixes (modpacks) ──
+    match /mixes/{mixId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorId == request.auth.uid &&
+        (isAdmin() || request.resource.data.status == 'pending_review');
+      allow update: if isAdmin() || (
+        resource.data.creatorId == request.auth.uid &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.creatorId == resource.data.creatorId
+      );
+      allow delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
+    }
+
+    // ── 3D Models ──
+    match /models/{modelId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorId == request.auth.uid &&
+        (isAdmin() || request.resource.data.status == 'pending_review');
+      allow update: if isAdmin() || (
+        resource.data.creatorId == request.auth.uid &&
+        request.resource.data.status == resource.data.status &&
+        request.resource.data.creatorId == resource.data.creatorId
+      );
+      allow delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
+    }
+
+    // ── Reviews (top-level collection: MCDev.reviews.*) ──
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.reviewerId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.reviewerId == request.auth.uid;
+      allow delete: if isAuthenticated() && (
+        resource.data.reviewerId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // ── Orders ──
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Cart ──
+    match /carts/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ── Notifications ──
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // ── Reports ──
+    match /reports/{reportId} {
+      allow read: if isAdmin() || isModerator();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isModerator();
+      allow delete: if isAdmin();
+    }
+
+    // ── Waitlist ──
+    match /waitlist/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow delete: if isAdmin();
+    }
+
+    // ── Site config (maintenance mode, feature flags, announcements) ──
+    match /site_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Conversations / Messages ──
+    match /conversations/{convoId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && request.auth.uid in resource.data.participants;
+
+      match /messages/{msgId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated();
+      }
+    }
+
+    // ── Quotes (scoping form / quote requests) ──
+    match /quotes/{quoteId} {
+      allow read: if isAuthenticated() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() &&
+        request.resource.data.clientId == request.auth.uid &&
+        request.resource.data.status == 'pending';
+      allow update: if isAuthenticated() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Appointments (calendar / booking) ──
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() && request.resource.data.clientId == request.auth.uid;
+      allow update: if isAuthenticated() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ── Credit transactions (promotion-credits ledger) ──
+    match /credit_transactions/{docId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Promoted listings ──
+    match /promoted_listings/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.creatorId == request.auth.uid;
+      allow update, delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
+    }
+
+    // ── Contact form submissions ──
+    match /contact_messages/{docId} {
+      allow read: if isAdmin();
+      allow create: if true;
+    }
+
+    // ── Trust-badge verification requests ──
+    match /verification_requests/{docId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+    }
+
+    // ── DMCA takedown requests ──
+    match /dmca_requests/{docId} {
+      allow read: if isAdmin();
+      allow create: if true;
+      allow update: if isAdmin();
+    }
+
+    // ── Creator applications ──
+    match /creator_applications/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ── Admin audit log ──
+    match /admin_logs/{docId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+    }
+
+    // ── Support tickets ──
+    match /support_tickets/{ticketId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      match /messages/{msgId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated();
+      }
+    }
+
+    // ── News articles ──
+    match /news_articles/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

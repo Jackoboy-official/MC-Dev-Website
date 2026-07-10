@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verification — MC Dev</title>
+  <meta name="description" content="Get verified on MC Dev. Earn trust badges that help buyers identify established, reliable creators on the marketplace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/verification.css">
+</head>
+<body>
+
+  <!-- NAV -->
+
+  <!-- HERO -->
+  <section class="verify-hero">
+    <div class="container">
+      <span class="label">Verification Program</span>
+      <h1>Get Verified on MC Dev</h1>
+      <p class="verify-hero-desc">Verification badges help buyers identify established, reliable creators on the MC Dev marketplace. Build trust, increase visibility, and unlock premium platform benefits.</p>
+    </div>
+  </section>
+
+  <!-- BADGE TIERS -->
+  <section class="verify-tiers">
+    <div class="container">
+      <div class="verify-tiers-grid">
+
+        <!-- Trusted -->
+        <div class="verify-tier-card tier-trusted">
+          <h3>Trusted</h3>
+          <p>For new creators who have completed basic identity verification and published their first product.</p>
+          <ul class="tier-reqs">
+            <li>Email verified</li>
+            <li>1+ published product</li>
+            <li>No policy violations</li>
+          </ul>
+          <a href="#apply" class="btn btn-outline btn-sm">Apply for Trusted</a>
+        </div>
+
+        <!-- Proven -->
+        <div class="verify-tier-card tier-proven">
+          <h3>Proven</h3>
+          <p>For established creators who have demonstrated consistent quality and reliability on the platform.</p>
+          <ul class="tier-reqs">
+            <li>5+ products listed</li>
+            <li>50+ total sales</li>
+            <li>3+ months active on platform</li>
+          </ul>
+          <a href="#apply" class="btn btn-outline btn-sm">Apply for Proven</a>
+        </div>
+
+        <!-- Expert -->
+        <div class="verify-tier-card tier-expert">
+          <h3>Expert</h3>
+          <p>For top-tier creators with proven track records of excellence and significant community impact.</p>
+          <ul class="tier-reqs">
+            <li>20+ products listed</li>
+            <li>500+ total sales</li>
+            <li>12+ months active on platform</li>
+            <li>4.5+ average rating</li>
+          </ul>
+          <a href="#apply" class="btn btn-primary btn-sm">Apply for Expert</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="verify-benefits">
+    <div class="container">
+      <h2>Verification benefits</h2>
+      <div class="benefits-grid">
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h4>Profile badge</h4>
+          <p>A verification badge displayed on your storefront and all product listings, signaling credibility to buyers.</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h4>Priority support</h4>
+          <p>Verified creators get faster response times from the MC Dev support team for any platform issues.</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h4>Featured listings</h4>
+          <p>Higher visibility in search results and featured sections across the marketplace to drive more traffic.</p>
+        </div>
+
+        <div class="benefit-card">
+          <div class="benefit-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h4>Higher trust</h4>
+          <p>Buyers are more likely to purchase from verified creators with established track records and proven quality.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- APPLICATION FORM -->
+  <section class="verify-apply" id="apply">
+    <div class="container">
+      <h2>Apply for verification</h2>
+      <div class="verify-form-card">
+        <div class="verify-field">
+          <label for="verify-tier">Select a tier</label>
+          <select id="verify-tier">
+            <option value="" disabled selected>Select a tier</option>
+            <option value="trusted">Trusted</option>
+            <option value="proven">Proven</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+        <div class="verify-field">
+          <label for="verify-reason">Tell us why you qualify</label>
+          <textarea id="verify-reason" placeholder="Describe your experience, sales history, and why you believe you meet the requirements for this tier..."></textarea>
+        </div>
+        <div class="verify-actions">
+          <button class="btn btn-primary">Submit application</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+</body>
+</html>

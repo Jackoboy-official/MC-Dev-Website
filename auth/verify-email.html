@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Email — MC Dev</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-shell">
+    <!-- Left: branding strip -->
+    <div class="auth-brand">
+      <a href="/" class="auth-logo">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+          <path d="M8 13L17 20L8 27" stroke="#1A8049" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="20" y1="28" x2="32" y2="28" stroke="#1A8049" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+        <span>MC <strong>Dev</strong></span>
+      </a>
+      <div class="brand-features">
+        <div class="brand-feature">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Zero platform fees</span>
+        </div>
+        <div class="brand-feature">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Verified sellers</span>
+        </div>
+        <div class="brand-feature">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Instant delivery</span>
+        </div>
+      </div>
+      <div class="brand-text">
+        <p>The marketplace for<br>Minecraft developers.</p>
+      </div>
+      <div class="brand-footer"><span>mcdev.store</span></div>
+      <div class="brand-dots" aria-hidden="true"></div>
+    </div>
+
+    <!-- Right: verify content -->
+    <div class="auth-form-area">
+      <div class="auth-inner verify-inner">
+        <div class="verify-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--grove-400)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <polyline points="22,4 12,13 2,4"/>
+          </svg>
+        </div>
+        <h1>Check your email</h1>
+        <p class="verify-desc">We sent a verification link to<br><strong id="verify-email-display">your email</strong></p>
+        <p class="verify-sub">Click the link in the email to activate your account. If you don't see it, check your spam folder.</p>
+
+        <div class="verify-actions">
+          <button class="btn btn-primary btn-lg auth-submit" id="btn-resend" type="button">Resend email</button>
+          <span class="verify-cooldown" id="resend-cooldown" style="display:none;">Resend available in <strong id="cooldown-timer">60</strong>s</span>
+        </div>
+
+        <div class="verify-links">
+          <button class="verify-link" id="btn-check-status" type="button">I've verified my email</button>
+          <span class="verify-sep">|</span>
+          <button class="verify-link" id="btn-different-email" type="button">Use a different email</button>
+        </div>
+
+        <div id="verify-error" class="auth-error" style="display:none; color:#ef4444; font-size:.85rem; margin-top:12px; text-align:center;"></div>
+        <div id="verify-success" class="auth-success" style="display:none; color:#22c55e; font-size:.85rem; margin-top:12px; text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/auth.js"></script>
+</body>
+</html>

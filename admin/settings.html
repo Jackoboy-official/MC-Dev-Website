@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — SHIELD | MC Dev</title>
+  <meta name="description" content="MC Dev admin settings. Configure site settings, maintenance mode, and feature toggles.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>
+    /* ── Settings Page Styles ── */
+    .settings-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Maintenance status indicator */
+    .maintenance-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      letter-spacing: 0.04em;
+    }
+
+    .maintenance-status.live {
+      background: rgba(74, 222, 128, 0.1);
+      color: var(--admin-grove-400);
+      border: 1px solid rgba(74, 222, 128, 0.2);
+    }
+
+    .maintenance-status.down {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--admin-red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .maintenance-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .maintenance-status.live .maintenance-status-dot {
+      box-shadow: 0 0 6px rgba(74, 222, 128, 0.5);
+    }
+
+    .maintenance-status.down .maintenance-status-dot {
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+    }
+
+
+
+    /* Large maintenance toggle */
+    .maintenance-toggle-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+
+    .maintenance-toggle-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .maintenance-toggle-title {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--admin-text-1);
+    }
+
+    .maintenance-toggle-desc {
+      font-size: 0.78rem;
+      color: var(--admin-text-3);
+    }
+
+    .toggle-switch.lg .toggle-track {
+      width: 52px;
+      height: 28px;
+      border-radius: 14px;
+    }
+
+    .toggle-switch.lg .toggle-track::after {
+      width: 20px;
+      height: 20px;
+      top: 3px;
+      left: 3px;
+    }
+
+    .toggle-switch.lg input:checked + .toggle-track::after {
+      transform: translateX(24px);
+    }
+
+    /* Maintenance end time row */
+    .maintenance-end-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .maintenance-end-row .form-input {
+      width: auto;
+      min-width: 160px;
+    }
+
+    /* Countdown glow */
+    .countdown-display.active .countdown-value {
+      color: var(--admin-grove-400);
+      border-color: rgba(74, 222, 128, 0.2);
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.08),
+                  inset 0 0 20px rgba(74, 222, 128, 0.03);
+    }
+
+    .countdown-display.expired .countdown-value {
+      color: var(--admin-red);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    /* Toggle setting row */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--admin-border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-row-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--admin-text-1);
+    }
+
+    .setting-row-desc {
+      font-size: 0.72rem;
+      color: var(--admin-text-3);
+      max-width: 420px;
+      line-height: 1.4;
+    }
+
+    /* Banner preview */
+    .banner-preview {
+      margin-top: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--admin-border);
+    }
+
+    .banner-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--admin-grove-800);
+      color: var(--admin-grove-400);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .banner-preview-bar a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .banner-preview-label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--admin-text-3);
+      padding: 6px 12px;
+      background: var(--admin-bg-3);
+      text-align: center;
+    }
+
+    /* Admin list */
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .admin-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--admin-border);
+    }
+
+    .admin-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .admin-list-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--admin-grove-800);
+      color: var(--admin-grove-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .admin-list-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .admin-list-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .admin-list-name {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--admin-text-1);
+    }
+
+    .admin-list-email {
+      font-size: 0.72rem;
+      color: var(--admin-text-3);
+    }
+
+    .admin-list-you {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--admin-grove-400);
+      background: rgba(74, 222, 128, 0.1);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .info-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(59, 130, 246, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--admin-text-2);
+      line-height: 1.5;
+    }
+
+    .info-box svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--admin-blue);
+    }
+
+    /* Card subtitle */
+    .card-subtitle {
+      font-size: 0.72rem;
+      color: var(--admin-text-3);
+      font-weight: 400;
+    }
+
+    @media (max-width: 768px) {
+      .maintenance-toggle-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .maintenance-end-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .maintenance-end-row .form-input {
+        width: 100%;
+      }
+
+      .setting-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== AUTH GATE (shown until admin role verified) ===== -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-gate-inner">
+      <div class="auth-gate-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2>SHIELD Admin</h2>
+      <p id="auth-gate-msg">Verifying credentials…</p>
+      <div class="auth-gate-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN LAYOUT ===== -->
+  <div class="admin-layout" id="admin-layout" style="display:none;">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">⚡ SHIELD</span>
+        <span class="sidebar-sub">Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="/admin" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+
+        <!-- Moderation -->
+        <a href="/admin/moderation" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Moderation
+          <span class="nav-badge" id="mod-count"></span>
+        </a>
+
+        <!-- Users -->
+        <a href="/admin/users" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Users
+        </a>
+
+        <!-- Reports & DMCA -->
+        <a href="/admin/reports" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Reports &amp; DMCA
+          <span class="nav-badge" id="reports-count"></span>
+        </a>
+
+        <!-- Creators -->
+        <a href="/admin/creators" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Creators
+          <span class="nav-badge" id="creators-count"></span>
+        </a>
+
+        <!-- News CMS -->
+        <a href="/admin/news" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          News CMS
+        </a>
+
+        <!-- Support -->
+        <a href="/admin/support" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Support
+        </a>
+
+        <!-- Audit Log -->
+        <a href="/admin/audit" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Audit Log
+        </a>
+
+        <!-- Settings -->
+        <a href="/admin/settings" class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="admin-avatar"></div>
+          <div>
+            <div class="sidebar-name" id="admin-name">Admin</div>
+            <div class="sidebar-role">Administrator</div>
+          </div>
+        </div>
+        <a href="/home" class="sidebar-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Site
+        </a>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="admin-main">
+
+      <!-- Top Bar -->
+      <div class="admin-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1>Settings</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-time" id="topbar-time"></span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+        <div class="settings-grid">
+
+          <!-- ===== SECTION 1: Maintenance Mode ===== -->
+          <div class="card" id="maintenance-card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                Maintenance Mode
+              </div>
+              <span class="maintenance-status live" id="maintenance-status">
+                <span class="maintenance-status-dot"></span>
+                Site is LIVE
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="maintenance-toggle-wrap">
+                <div class="maintenance-toggle-left">
+                  <div class="maintenance-toggle-title">Enable Maintenance Mode</div>
+                  <div class="maintenance-toggle-desc">When enabled, all visitors will see a maintenance page instead of the site content.</div>
+                </div>
+                <label class="toggle-switch lg">
+                  <input type="checkbox" id="maintenance-toggle">
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Maintenance Message</label>
+                <textarea class="form-textarea" id="maintenance-message" rows="3" placeholder="Enter a message to display during maintenance…">We are currently performing scheduled maintenance. We will be back shortly.</textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Estimated End Time</label>
+                <div class="maintenance-end-row">
+                  <input type="date" class="form-input" id="maintenance-end-date">
+                  <input type="time" class="form-input" id="maintenance-end-time">
+                  <button class="btn-ghost btn-sm" id="clear-end-time" type="button">Clear</button>
+                </div>
+              </div>
+
+              <div class="countdown-display" id="countdown-display" style="display:none;">
+                <div class="countdown-segment">
+                  <div class="countdown-value" id="cd-days">00</div>
+                  <div class="countdown-label">Days</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-segment">
+                  <div class="countdown-value" id="cd-hours">00</div>
+                  <div class="countdown-label">Hours</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-segment">
+                  <div class="countdown-value" id="cd-minutes">00</div>
+                  <div class="countdown-label">Minutes</div>
+                </div>
+                <div class="countdown-separator">:</div>
+                <div class="countdown-segment">
+                  <div class="countdown-value" id="cd-seconds">00</div>
+                  <div class="countdown-label">Seconds</div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn-primary" id="save-maintenance" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Maintenance Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== SECTION 2: Content Moderation ===== -->
+          <div class="card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Content Moderation
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="setting-row" style="border-bottom:none;">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Require approval for all new content</div>
+                  <div class="setting-row-desc">When enabled, all new plugins, mods, and resources must be reviewed and approved by an admin before being published on the marketplace.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="require-approval" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="info-box mt-4">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>Content submitted while this is enabled will appear in the <strong>Moderation</strong> queue. Creators will be notified when their content is approved or rejected.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== SECTION 3: Feature Toggles ===== -->
+          <div class="card" id="features-card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Feature Toggles
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="setting-row">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Registration</div>
+                  <div class="setting-row-desc">Allow new users to create accounts on the platform.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-registration" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Creator Applications</div>
+                  <div class="setting-row-desc">Allow users to apply to become creators and sell on the marketplace.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-creator-apps" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+
+              <div class="setting-row" style="border-bottom:none;">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Reviews</div>
+                  <div class="setting-row-desc">Allow users to leave reviews and ratings on products.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-reviews" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn-primary" id="save-features" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Feature Toggles
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== SECTION 4: Site Announcements ===== -->
+          <div class="card" id="banner-card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+                Site Announcements
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="setting-row">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Enable Announcement Banner</div>
+                  <div class="setting-row-desc">Display an announcement banner at the very top of the site for all visitors.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-banner">
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+
+              <div class="form-group mt-4">
+                <label class="form-label">Banner Text</label>
+                <input type="text" class="form-input" id="banner-text" placeholder="e.g. 🎉 Summer sale — 20% off all plugins!">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Banner Type</label>
+                <select class="form-input" id="banner-type">
+                  <option value="info">Info (Blue)</option>
+                  <option value="warning">Warning (Amber)</option>
+                  <option value="success">Success (Green)</option>
+                  <option value="critical">Critical (Red)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Banner Link URL <span class="text-muted">(optional — makes banner clickable)</span></label>
+                <input type="url" class="form-input" id="banner-url" placeholder="https://mcdev.gg/sale">
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row-left">
+                  <div class="setting-row-title">Dismissible</div>
+                  <div class="setting-row-desc">Allow users to close the banner with an X button. Dismissed banners stay hidden until the message changes.</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="toggle-dismissible" checked>
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+
+              <div class="banner-preview" id="banner-preview" style="display:none;">
+                <div class="banner-preview-label">Banner Preview</div>
+                <div class="banner-preview-bar" id="banner-preview-bar">
+                  <span id="banner-preview-text">Your banner text here</span>
+                  <span id="banner-preview-close" style="margin-left:auto;cursor:pointer;opacity:0.8;font-size:14px;display:none;">✕</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn-primary" id="save-banner" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Announcement Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== SECTION 5: Admin Accounts ===== -->
+          <div class="card" id="admins-card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Admin Accounts
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="info-box mb-4">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>To add a new admin, go to <strong>Users</strong> → find the user → <strong>Set as Admin</strong>.</span>
+              </div>
+
+              <div class="admin-list" id="admin-list">
+                <div class="empty-state" style="padding:32px;">
+                  <div class="spinner"></div>
+                  <p class="text-muted mt-2" style="font-size:0.78rem;">Loading admins…</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.settings-grid -->
+      </div><!-- /.admin-content -->
+    </main>
+  </div><!-- /.admin-layout -->
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/admin-core.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Clock ──
+    function updateClock() {
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var timeStr = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+      var el = document.getElementById('topbar-time');
+      if (el) el.textContent = timeStr;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ── Sidebar toggle (mobile) ──
+    var toggleBtn = document.getElementById('sidebar-toggle');
+    var layout = document.getElementById('admin-layout');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        layout.classList.toggle('sidebar-open');
+      });
+    }
+
+    // ── State ──
+    var _countdownInterval = null;
+    var _currentAdmin = null;
+
+    // ── DOM refs ──
+    var els = {
+      maintenanceToggle:  document.getElementById('maintenance-toggle'),
+      maintenanceMsg:     document.getElementById('maintenance-message'),
+      maintenanceStatus:  document.getElementById('maintenance-status'),
+      endDate:            document.getElementById('maintenance-end-date'),
+      endTime:            document.getElementById('maintenance-end-time'),
+      clearEndTime:       document.getElementById('clear-end-time'),
+      countdownDisplay:   document.getElementById('countdown-display'),
+      cdDays:             document.getElementById('cd-days'),
+      cdHours:            document.getElementById('cd-hours'),
+      cdMinutes:          document.getElementById('cd-minutes'),
+      cdSeconds:          document.getElementById('cd-seconds'),
+      saveMaintenance:    document.getElementById('save-maintenance'),
+      requireApproval:    document.getElementById('require-approval'),
+      toggleRegistration: document.getElementById('toggle-registration'),
+      toggleCreatorApps:  document.getElementById('toggle-creator-apps'),
+      toggleReviews:      document.getElementById('toggle-reviews'),
+      saveFeatures:       document.getElementById('save-features'),
+      toggleBanner:       document.getElementById('toggle-banner'),
+      bannerText:         document.getElementById('banner-text'),
+      bannerType:         document.getElementById('banner-type'),
+      bannerUrl:          document.getElementById('banner-url'),
+      toggleDismissible:  document.getElementById('toggle-dismissible'),
+      bannerPreview:      document.getElementById('banner-preview'),
+      bannerPreviewBar:   document.getElementById('banner-preview-bar'),
+      bannerPreviewText:  document.getElementById('banner-preview-text'),
+      bannerPreviewClose: document.getElementById('banner-preview-close'),
+      saveBanner:         document.getElementById('save-banner'),
+      adminList:          document.getElementById('admin-list')
+    };
+
+    // ── Maintenance status badge ──
+    function updateMaintenanceStatusBadge(enabled) {
+      if (enabled) {
+        els.maintenanceStatus.className = 'maintenance-status down';
+        els.maintenanceStatus.innerHTML = '<span class="maintenance-status-dot"></span>Site is in MAINTENANCE';
+      } else {
+        els.maintenanceStatus.className = 'maintenance-status live';
+        els.maintenanceStatus.innerHTML = '<span class="maintenance-status-dot"></span>Site is LIVE';
+      }
+    }
+
+    // ── Countdown timer ──
+    function getEndDateTime() {
+      var dateVal = els.endDate.value;
+      var timeVal = els.endTime.value;
+      if (!dateVal || !timeVal) return null;
+      var dt = new Date(dateVal + 'T' + timeVal);
+      if (isNaN(dt.getTime())) return null;
+      return dt;
+    }
+
+    function pad(n) {
+      return n < 10 ? '0' + n : '' + n;
+    }
+
+    function updateCountdown() {
+      var target = getEndDateTime();
+      if (!target) {
+        els.countdownDisplay.style.display = 'none';
+        if (_countdownInterval) {
+          clearInterval(_countdownInterval);
+          _countdownInterval = null;
+        }
+        return;
+      }
+
+      els.countdownDisplay.style.display = '';
+      var now = Date.now();
+      var diff = target.getTime() - now;
+
+      if (diff <= 0) {
+        els.cdDays.textContent = '00';
+        els.cdHours.textContent = '00';
+        els.cdMinutes.textContent = '00';
+        els.cdSeconds.textContent = '00';
+        els.countdownDisplay.className = 'countdown-display expired';
+        return;
+      }
+
+      els.countdownDisplay.className = 'countdown-display active';
+
+      var seconds = Math.floor(diff / 1000);
+      var days    = Math.floor(seconds / 86400);
+      seconds -= days * 86400;
+      var hours   = Math.floor(seconds / 3600);
+      seconds -= hours * 3600;
+      var minutes = Math.floor(seconds / 60);
+      seconds -= minutes * 60;
+
+      els.cdDays.textContent    = pad(days);
+      els.cdHours.textContent   = pad(hours);
+      els.cdMinutes.textContent = pad(minutes);
+      els.cdSeconds.textContent = pad(seconds);
+    }
+
+    function startCountdown() {
+      if (_countdownInterval) clearInterval(_countdownInterval);
+      updateCountdown();
+      _countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    // ── Banner preview ──
+    var _bannerTypeColors = {
+      info:     '#3b82f6',
+      warning:  '#eab308',
+      success:  '#22c55e',
+      critical: '#ef4444'
+    };
+
+    function updateBannerPreview() {
+      var text = els.bannerText.value.trim();
+      var url  = els.bannerUrl.value.trim();
+      var type = els.bannerType.value || 'info';
+      var dismissible = els.toggleDismissible.checked;
+      var show = els.toggleBanner.checked && text;
+
+      if (show) {
+        els.bannerPreview.style.display = '';
+        var bgColor = _bannerTypeColors[type] || _bannerTypeColors.info;
+        els.bannerPreviewBar.style.background = bgColor;
+        els.bannerPreviewBar.style.color = '#fff';
+        if (url) {
+          els.bannerPreviewText.innerHTML = MCAdmin.escapeHTML(text) + ' <a href="' + MCAdmin.escapeHTML(url) + '" target="_blank" style="color:#fff;text-decoration:underline;">Learn more →</a>';
+        } else {
+          els.bannerPreviewText.textContent = text;
+        }
+        els.bannerPreviewClose.style.display = dismissible ? 'inline' : 'none';
+      } else {
+        els.bannerPreview.style.display = 'none';
+      }
+    }
+
+    // ── Admin list rendering ──
+    function renderAdminList(admins) {
+      if (!admins || !admins.length) {
+        els.adminList.innerHTML =
+          '<div class="empty-state" style="padding:32px;">' +
+            '<p class="text-muted" style="font-size:0.78rem;">No admin accounts found.</p>' +
+          '</div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < admins.length; i++) {
+        var a = admins[i];
+        var isYou = _currentAdmin && a.id === _currentAdmin.uid;
+        var initial = (a.name || a.email || '?').charAt(0).toUpperCase();
+
+        html += '<div class="admin-list-item">';
+
+        // Avatar
+        if (a.photoURL) {
+          html += '<div class="admin-list-avatar"><img src="' + MCAdmin.escapeHTML(a.photoURL) + '" alt=""></div>';
+        } else {
+          html += '<div class="admin-list-avatar">' + initial + '</div>';
+        }
+
+        // Info
+        html += '<div class="admin-list-info">';
+        html += '<div class="admin-list-name">' + MCAdmin.escapeHTML(a.name || 'Unnamed');
+        if (isYou) html += '<span class="admin-list-you">YOU</span>';
+        html += '</div>';
+        html += '<div class="admin-list-email">' + MCAdmin.escapeHTML(a.email || '—') + '</div>';
+        html += '</div>';
+
+        // Remove button (disabled for yourself)
+        if (isYou) {
+          html += '<button class="btn-ghost btn-sm" disabled title="You cannot remove yourself">Remove Admin</button>';
+        } else {
+          html += '<button class="btn-danger btn-sm" data-uid="' + MCAdmin.escapeHTML(a.id) + '" onclick="removeAdmin(this)" title="Remove admin privileges">Remove Admin</button>';
+        }
+
+        html += '</div>';
+      }
+
+      els.adminList.innerHTML = html;
+    }
+
+    // ── Remove admin (global for onclick) ──
+    window.removeAdmin = function (btn) {
+      var uid = btn.getAttribute('data-uid');
+      if (!uid) return;
+      if (!confirm('Are you sure you want to remove admin privileges from this user?')) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Removing…';
+
+      MCAdmin.users.setRole(uid, 'user').then(function () {
+        MCAdmin.toast('Admin privileges removed.', 'success');
+        loadAdminList();
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to remove admin: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'Remove Admin';
+      });
+    };
+
+    // ── Load admin list ──
+    function loadAdminList() {
+      var db = firebase.firestore();
+      db.collection('users').where('role', '==', 'admin').get().then(function (snap) {
+        var admins = [];
+        snap.forEach(function (doc) {
+          var d = doc.data();
+          d.id = doc.id;
+          admins.push(d);
+        });
+        renderAdminList(admins);
+      }).catch(function (err) {
+        els.adminList.innerHTML =
+          '<div class="empty-state" style="padding:32px;">' +
+            '<p class="text-muted" style="font-size:0.78rem;">Failed to load admin list.</p>' +
+          '</div>';
+      });
+    }
+
+    // ── Populate form from config ──
+    function populateFromConfig(cfg) {
+      // Maintenance
+      var mEnabled = !!cfg.maintenanceMode;
+      els.maintenanceToggle.checked = mEnabled;
+      updateMaintenanceStatusBadge(mEnabled);
+
+      if (cfg.maintenanceMessage) {
+        els.maintenanceMsg.value = cfg.maintenanceMessage;
+      }
+
+      if (cfg.maintenanceEndTime) {
+        var endDt;
+        if (cfg.maintenanceEndTime.toDate && typeof cfg.maintenanceEndTime.toDate === 'function') {
+          endDt = cfg.maintenanceEndTime.toDate();
+        } else {
+          endDt = new Date(cfg.maintenanceEndTime);
+        }
+        if (!isNaN(endDt.getTime())) {
+          // Format for date input: YYYY-MM-DD
+          var y = endDt.getFullYear();
+          var mo = endDt.getMonth() + 1;
+          var d = endDt.getDate();
+          els.endDate.value = y + '-' + pad(mo) + '-' + pad(d);
+          // Format for time input: HH:MM
+          els.endTime.value = pad(endDt.getHours()) + ':' + pad(endDt.getMinutes());
+          startCountdown();
+        }
+      }
+
+      // Content moderation
+      if (typeof cfg.requireApproval !== 'undefined') {
+        els.requireApproval.checked = !!cfg.requireApproval;
+      }
+
+      // Feature toggles
+      if (typeof cfg.registrationEnabled !== 'undefined') {
+        els.toggleRegistration.checked = !!cfg.registrationEnabled;
+      }
+      if (typeof cfg.creatorAppsEnabled !== 'undefined') {
+        els.toggleCreatorApps.checked = !!cfg.creatorAppsEnabled;
+      }
+      if (typeof cfg.reviewsEnabled !== 'undefined') {
+        els.toggleReviews.checked = !!cfg.reviewsEnabled;
+      }
+
+      // Banner — loaded separately from site_config/announcements
+      updateBannerPreview();
+    }
+
+    // ── Event listeners ──
+    els.maintenanceToggle.addEventListener('change', function () {
+      updateMaintenanceStatusBadge(this.checked);
+    });
+
+    els.endDate.addEventListener('change', startCountdown);
+    els.endTime.addEventListener('change', startCountdown);
+
+    els.clearEndTime.addEventListener('click', function () {
+      els.endDate.value = '';
+      els.endTime.value = '';
+      els.countdownDisplay.style.display = 'none';
+      if (_countdownInterval) {
+        clearInterval(_countdownInterval);
+        _countdownInterval = null;
+      }
+    });
+
+    els.toggleBanner.addEventListener('change', updateBannerPreview);
+    els.bannerText.addEventListener('input', updateBannerPreview);
+    els.bannerType.addEventListener('change', updateBannerPreview);
+    els.bannerUrl.addEventListener('input', updateBannerPreview);
+    els.toggleDismissible.addEventListener('change', updateBannerPreview);
+
+    // ── Save: Maintenance ──
+    els.saveMaintenance.addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      var enabled = els.maintenanceToggle.checked;
+      var message = els.maintenanceMsg.value.trim();
+      var endDt   = getEndDateTime();
+
+      MCAdmin.config.setMaintenance(enabled, message, endDt).then(function () {
+        MCAdmin.toast('Maintenance settings saved.', 'success');
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to save: ' + err.message, 'error');
+      }).then(function () {
+        btn.disabled = false;
+        btn.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>' +
+          ' Save Maintenance Settings';
+      });
+    });
+
+    // ── Save: Content Moderation (auto-save on toggle) ──
+    els.requireApproval.addEventListener('change', function () {
+      var val = this.checked;
+      MCAdmin.config.update({ requireApproval: val }).then(function () {
+        MCAdmin.toast('Content moderation setting saved.', 'success');
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to save: ' + err.message, 'error');
+      });
+    });
+
+    // ── Save: Feature Toggles ──
+    els.saveFeatures.addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      MCAdmin.config.update({
+        registrationEnabled: els.toggleRegistration.checked,
+        creatorAppsEnabled:  els.toggleCreatorApps.checked,
+        reviewsEnabled:      els.toggleReviews.checked
+      }).then(function () {
+        MCAdmin.toast('Feature toggles saved.', 'success');
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to save: ' + err.message, 'error');
+      }).then(function () {
+        btn.disabled = false;
+        btn.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>' +
+          ' Save Feature Toggles';
+      });
+    });
+
+    // ── Save: Announcement Banner (to site_config/announcements) ──
+    els.saveBanner.addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      var db = firebase.firestore();
+      var announcementData = {
+        enabled:     els.toggleBanner.checked,
+        text:        els.bannerText.value.trim(),
+        type:        els.bannerType.value || 'info',
+        linkUrl:     els.bannerUrl.value.trim(),
+        dismissible: els.toggleDismissible.checked,
+        updatedAt:   firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy:   _currentAdmin ? _currentAdmin.uid : ''
+      };
+
+      db.collection('site_config').doc('announcements').set(announcementData, { merge: true }).then(function () {
+        MCAdmin.toast('Announcement settings saved.', 'success');
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to save: ' + err.message, 'error');
+      }).then(function () {
+        btn.disabled = false;
+        btn.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>' +
+          ' Save Announcement Settings';
+      });
+    });
+
+    // ── Wait for MCAdmin (admin-core.js) ──
+    function boot() {
+      if (typeof MCAdmin === 'undefined') {
+        setTimeout(boot, 50);
+        return;
+      }
+
+      MCAdmin.init().then(function (admin) {
+        // Auth gate passed — show layout
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('admin-layout').style.display = '';
+        _currentAdmin = admin;
+
+        // Populate admin user info
+        if (admin && admin.displayName) {
+          document.getElementById('admin-name').textContent = admin.displayName;
+          var avatarEl = document.getElementById('admin-avatar');
+          if (admin.photoURL) {
+            avatarEl.style.backgroundImage = 'url(' + admin.photoURL + ')';
+          } else {
+            avatarEl.textContent = admin.displayName.charAt(0).toUpperCase();
+          }
+        }
+
+        // Load site config and populate
+        MCAdmin.config.get().then(function (cfg) {
+          populateFromConfig(cfg);
+        }).catch(function () {
+          MCAdmin.toast('Failed to load site config.', 'error');
+        });
+
+        // Load announcement settings from site_config/announcements
+        var db2 = firebase.firestore();
+        db2.collection('site_config').doc('announcements').get().then(function (doc) {
+          if (doc.exists) {
+            var ann = doc.data();
+            els.toggleBanner.checked = !!ann.enabled;
+            els.bannerText.value = ann.text || '';
+            els.bannerType.value = ann.type || 'info';
+            els.bannerUrl.value = ann.linkUrl || '';
+            els.toggleDismissible.checked = typeof ann.dismissible !== 'undefined' ? !!ann.dismissible : true;
+            updateBannerPreview();
+          }
+        }).catch(function () {
+          // Announcement doc may not exist yet — that's fine
+        });
+
+        // Load admin list
+        loadAdminList();
+
+        // Nav badges
+        var db = firebase.firestore();
+        function setBadge(badgeId, ref) {
+          ref.get().then(function (snap) {
+            var badge = document.getElementById(badgeId);
+            if (badge && snap.size > 0) {
+              badge.textContent = snap.size;
+              badge.style.display = 'inline-flex';
+            }
+          }).catch(function () {});
+        }
+        Promise.all(['products', 'services', 'mixes', 'models'].map(function (t) {
+          return db.collection(t).where('status', '==', 'pending_review').get()
+            .then(function (snap) { return snap.size; })
+            .catch(function () { return 0; });
+        })).then(function (counts) {
+          var total = counts.reduce(function (a, b) { return a + b; }, 0);
+          var badge = document.getElementById('mod-count');
+          if (badge && total > 0) { badge.textContent = total; badge.style.display = 'inline-flex'; }
+        });
+        setBadge('reports-count', db.collection('reports').where('status', '==', 'pending'));
+        setBadge('creators-count', db.collection('creator_applications').where('status', '==', 'pending'));
+
+      }).catch(function (err) {
+        // Auth failed — show error
+        var msg = document.getElementById('auth-gate-msg');
+        var spinner = document.querySelector('.auth-gate-spinner');
+        if (spinner) spinner.style.display = 'none';
+        if (msg) {
+          msg.textContent = err.message || 'Access denied. Admin privileges required.';
+          msg.style.color = '#f87171';
+        }
+      });
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

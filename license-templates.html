@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Plugin Licensing & IP Protection | MC Dev</title>
+  <meta name="description" content="Understand Minecraft plugin licensing on MC Dev. Five license types to protect creators' IP while giving buyers clear usage rights.">
+  <link rel="canonical" href="https://mcdev.store/license-templates">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Plugin Licensing & IP Protection | MC Dev">
+  <meta property="og:description" content="Five license types designed to protect creators' intellectual property while giving buyers clear usage rights.">
+  <meta property="og:url" content="https://mcdev.store/license-templates">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Minecraft Plugin Licensing | MC Dev">
+  <meta name="twitter:description" content="Understand plugin licensing. Five types to protect creators' IP with clear buyer usage rights.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+<style>
+    /* ========================================================
+       MC Dev — License Templates Page
+       ======================================================== */
+
+    /* ── Hero ── */
+    .license-hero {
+      padding: 80px 0 60px;
+      position: relative;
+    }
+    .license-hero::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(26,128,73,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .license-hero-inner {
+      max-width: 640px;
+    }
+    .license-hero .label {
+      margin-bottom: 16px;
+    }
+    .license-hero h1 {
+      font-family: var(--display);
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    .license-hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-2);
+      line-height: 1.75;
+      max-width: 560px;
+    }
+
+    /* ── License Cards Section ── */
+    .license-types {
+      padding: 0 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .license-types .label {
+      margin-bottom: 16px;
+    }
+    .license-types h2 {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .license-types-desc {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 36px;
+    }
+    .license-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .license-card {
+      padding: 28px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+    }
+    .license-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .license-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      background: var(--grove-800);
+      border: 1px solid var(--grove-700);
+      color: var(--grove-400);
+    }
+    .license-card h3 {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    .license-card > p {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.65;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+
+    /* Indicators */
+    .license-indicators {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .license-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-2);
+    }
+    .indicator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .indicator-badge.yes {
+      background: rgba(26,128,73,0.12);
+      color: var(--grove-400);
+    }
+    .indicator-badge.no {
+      background: rgba(255,80,80,0.08);
+      color: #e05555;
+    }
+    .indicator-badge svg {
+      flex-shrink: 0;
+    }
+
+    /* ── Why This Matters ── */
+    .license-why {
+      padding: 60px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .license-why .label {
+      margin-bottom: 16px;
+    }
+    .license-why h2 {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .why-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .why-text {
+      max-width: 520px;
+    }
+    .why-text p {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+    .why-text p:last-child {
+      margin-bottom: 0;
+    }
+    .why-text strong {
+      color: var(--text-1);
+      font-weight: 600;
+    }
+    .why-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .why-highlight-card {
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.3s ease;
+    }
+    .why-highlight-card:hover {
+      border-color: var(--border-hover);
+    }
+    .why-highlight-card h4 {
+      font-family: var(--display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .why-highlight-card h4 svg {
+      color: var(--grove-400);
+      flex-shrink: 0;
+    }
+    .why-highlight-card p {
+      font-size: 0.85rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      padding-left: 28px;
+    }
+
+    /* ── For Buyers ── */
+    .license-buyers {
+      padding: 60px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .license-buyers .label {
+      margin-bottom: 16px;
+    }
+    .license-buyers h2 {
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .buyers-desc {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 36px;
+    }
+    .buyers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .buyer-card {
+      padding: 28px 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 0.3s ease;
+    }
+    .buyer-card:hover {
+      border-color: var(--border-hover);
+    }
+    .buyer-card h4 {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .buyer-card h4 .buyer-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--grove-800);
+      color: var(--grove-400);
+      border: 1px solid var(--grove-700);
+    }
+    .buyer-card p {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+    .buyer-card ul {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0 0;
+    }
+    .buyer-card ul li {
+      font-size: 0.85rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      padding: 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .buyer-card ul li svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .buyer-card ul li .li-check {
+      color: var(--grove-400);
+    }
+    .buyer-card ul li .li-x {
+      color: #e05555;
+    }
+
+    /* ── CTA ── */
+    .license-cta {
+      padding: 80px 0 100px;
+    }
+    .license-cta-card {
+      text-align: center;
+      padding: 72px 48px;
+      background: var(--grove-800);
+      border-radius: 16px;
+    }
+    .license-cta-card h2 {
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .license-cta-card p {
+      font-size: 1rem;
+      color: rgba(237,237,231,0.55);
+      margin-bottom: 28px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .license-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .why-content {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .buyers-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .license-hero {
+        padding: 40px 0 40px;
+      }
+      .license-types {
+        padding-bottom: 40px;
+      }
+      .license-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+      }
+      .license-why,
+      .license-buyers {
+        padding: 40px 0;
+      }
+      .license-cta {
+        padding: 48px 0 60px;
+      }
+      .license-cta-card {
+        padding: 48px 20px;
+      }
+      .license-cta-card .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== HERO ===== -->
+  <section class="license-hero">
+    <div class="container">
+      <div class="license-hero-inner">
+        <span class="label">Licensing</span>
+        <h1>Licensing &amp; IP Protection</h1>
+        <p class="license-hero-desc">Your code, your rights. MC Dev puts creators first with a licensing system designed to protect intellectual property while giving buyers clear, enforceable usage terms.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LICENSE TYPES ===== -->
+  <section class="license-types">
+    <div class="container">
+      <span class="label">License types</span>
+      <h2>Five licenses, one clear system</h2>
+      <p class="license-types-desc">Every product on MC Dev ships with one of five license types. Creators choose the license that fits their business model — buyers always know exactly what they're getting.</p>
+
+      <div class="license-grid">
+
+        <!-- All Rights Reserved -->
+        <div class="license-card">
+          <div class="license-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h3>All Rights Reserved</h3>
+          <p>Buyer gets usage rights only. Cannot redistribute, modify, or resell. Creator retains full ownership of all code and assets.</p>
+          <div class="license-indicators">
+            <div class="license-indicator">
+              <span>Buyer can redistribute?</span>
+              <span class="indicator-badge no">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                No
+              </span>
+            </div>
+            <div class="license-indicator">
+              <span>Creator can resell?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Server -->
+        <div class="license-card">
+          <div class="license-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+            </svg>
+          </div>
+          <h3>Single Server</h3>
+          <p>Buyer can use the product on exactly one Minecraft server. Cannot redistribute to others. Creator retains the right to resell to additional buyers.</p>
+          <div class="license-indicators">
+            <div class="license-indicator">
+              <span>Buyer can redistribute?</span>
+              <span class="indicator-badge no">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                No
+              </span>
+            </div>
+            <div class="license-indicator">
+              <span>Creator can resell?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi Server -->
+        <div class="license-card">
+          <div class="license-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/><line x1="10" y1="6" x2="10.01" y2="6"/><line x1="10" y1="18" x2="10.01" y2="18"/>
+            </svg>
+          </div>
+          <h3>Multi Server</h3>
+          <p>Buyer can use the product on unlimited servers they personally own. Cannot redistribute to others. Creator retains the right to resell.</p>
+          <div class="license-indicators">
+            <div class="license-indicator">
+              <span>Buyer can redistribute?</span>
+              <span class="indicator-badge no">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                No
+              </span>
+            </div>
+            <div class="license-indicator">
+              <span>Creator can resell?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Source Available -->
+        <div class="license-card">
+          <div class="license-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <h3>Source Available</h3>
+          <p>Buyer receives the source code and can modify it for personal use. Cannot redistribute modifications or the original source to third parties.</p>
+          <div class="license-indicators">
+            <div class="license-indicator">
+              <span>Buyer can redistribute?</span>
+              <span class="indicator-badge no">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                No
+              </span>
+            </div>
+            <div class="license-indicator">
+              <span>Creator can resell?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Open Source (MIT) -->
+        <div class="license-card">
+          <div class="license-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <h3>Open Source (MIT)</h3>
+          <p>Anyone can use, modify, and redistribute the code freely. Full freedom with no restrictions — the most permissive option available.</p>
+          <div class="license-indicators">
+            <div class="license-indicator">
+              <span>Buyer can redistribute?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+            <div class="license-indicator">
+              <span>Creator can resell?</span>
+              <span class="indicator-badge yes">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Yes
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WHY THIS MATTERS ===== -->
+  <section class="license-why">
+    <div class="container">
+      <span class="label">Creator protection</span>
+      <h2>Why this matters</h2>
+      <div class="why-content">
+        <div class="why-text">
+          <p>On legacy platforms, creators often unknowingly surrender critical intellectual property rights the moment they upload. Broad platform terms can grant the marketplace perpetual, irrevocable licenses to your work — even after you leave.</p>
+          <p><strong>MC Dev is different.</strong> You choose your license. You retain your IP. We never claim ownership, distribution rights, or sublicensing rights over your code. The platform exists to connect you with buyers, not to control your work.</p>
+          <p>Every license on MC Dev is <strong>legally clear, human-readable, and enforceable</strong>. Buyers know exactly what they can and cannot do. Creators know their work is protected. That's how a marketplace should work.</p>
+        </div>
+        <div class="why-highlights">
+          <div class="why-highlight-card">
+            <h4>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Full IP retention
+            </h4>
+            <p>Your code is yours. MC Dev never claims ownership or sublicensing rights to anything you upload.</p>
+          </div>
+          <div class="why-highlight-card">
+            <h4>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Clear license terms
+            </h4>
+            <p>No legalese. Every license is written in plain language so both creators and buyers understand the terms.</p>
+          </div>
+          <div class="why-highlight-card">
+            <h4>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Dispute resolution
+            </h4>
+            <p>If a license violation occurs, MC Dev provides a structured process for creators to enforce their rights.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOR BUYERS ===== -->
+  <section class="license-buyers">
+    <div class="container">
+      <span class="label">For buyers</span>
+      <h2>What each license means for you</h2>
+      <p class="buyers-desc">Before purchasing any product on MC Dev, check the license type. Here's a quick guide to what you can and cannot do under each license.</p>
+
+      <div class="buyers-grid">
+
+        <div class="buyer-card">
+          <h4>All Rights Reserved &amp; Single Server <span class="buyer-tag">Most common</span></h4>
+          <p>These are the most restrictive licenses. You're buying the right to use the product, not the product itself.</p>
+          <ul>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Use on your server(s) as intended
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Receive updates from the creator
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Share, resell, or redistribute the files
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Claim the work as your own
+            </li>
+          </ul>
+        </div>
+
+        <div class="buyer-card">
+          <h4>Multi Server</h4>
+          <p>Same restrictions as above, but with broader personal usage rights across your own infrastructure.</p>
+          <ul>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Deploy on any number of your own servers
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Use across networks you personally operate
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Share with other server owners or networks
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Modify and redistribute as a new product
+            </li>
+          </ul>
+        </div>
+
+        <div class="buyer-card">
+          <h4>Source Available</h4>
+          <p>You get the source code and can customize it for your own use. Great for advanced server owners.</p>
+          <ul>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Read and study the source code
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Modify the code for personal use
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Distribute your modifications publicly
+            </li>
+            <li>
+              <svg class="li-x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Publish or sell forks of the original
+            </li>
+          </ul>
+        </div>
+
+        <div class="buyer-card">
+          <h4>Open Source (MIT) <span class="buyer-tag">Most permissive</span></h4>
+          <p>Maximum freedom. The code is yours to do with as you please, as long as you include the original license notice.</p>
+          <ul>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Use for any purpose, commercial or personal
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Modify, fork, and build on top of
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Redistribute freely with attribution
+            </li>
+            <li>
+              <svg class="li-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Include in your own open-source projects
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="license-cta">
+    <div class="container">
+      <div class="license-cta-card">
+        <h2>Your work, protected by default</h2>
+        <p>Start selling on a marketplace that respects your intellectual property. Zero fees, clear licensing, full ownership.</p>
+        <a href="/auth/signup" class="btn btn-white btn-lg">Get started</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+</body>
+</html>

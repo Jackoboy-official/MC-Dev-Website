@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; DMCA — SHIELD | MC Dev</title>
+  <meta name="description" content="MC Dev admin reports and DMCA management. Review user reports, moderate content, and handle takedown requests.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/admin.css">
+  <style>
+    /* ── Tab Bar ── */
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--admin-border);
+      margin-bottom: 20px;
+    }
+    .tab-bar button {
+      background: none;
+      border: none;
+      color: var(--admin-text-3);
+      font-family: var(--body);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.1s, border-color 0.1s;
+      position: relative;
+    }
+    .tab-bar button:hover {
+      color: var(--admin-text-2);
+    }
+    .tab-bar button.active {
+      color: var(--admin-grove-400);
+      border-bottom-color: var(--admin-grove-400);
+    }
+    .tab-bar .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9px;
+      background: var(--admin-bg-3);
+      color: var(--admin-text-3);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+    .tab-bar button.active .tab-count {
+      background: rgba(74, 222, 128, 0.12);
+      color: var(--admin-grove-400);
+    }
+
+    /* ── Tab Panels ── */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Filter Pills ── */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-pill {
+      background: var(--admin-bg-3);
+      border: 1px solid var(--admin-border);
+      color: var(--admin-text-3);
+      font-family: var(--body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 100px;
+      cursor: pointer;
+      /* no transition */
+    }
+    .filter-pill:hover {
+      color: var(--admin-text-2);
+      border-color: var(--admin-text-3);
+    }
+    .filter-pill.active {
+      background: rgba(74, 222, 128, 0.1);
+      border-color: var(--admin-grove-400);
+      color: var(--admin-grove-400);
+    }
+
+    /* ── Type Badge ── */
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .type-badge.product { background: rgba(96, 165, 250, 0.1); color: #60a5fa; }
+    .type-badge.user { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+    .type-badge.review { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .type-badge.other { background: rgba(163, 163, 163, 0.1); color: #a3a3a3; }
+
+    /* ── Reason Badge ── */
+    .reason-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .reason-badge.malware { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .reason-badge.piracy { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+    .reason-badge.inappropriate { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+    .reason-badge.harassment { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+    .reason-badge.fraud { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+    .reason-badge.other { background: rgba(163, 163, 163, 0.1); color: #a3a3a3; }
+
+    /* ── Modal (local overrides) ── */
+    .report-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .report-modal-overlay.open {
+      display: flex;
+    }
+    .report-modal {
+      background: var(--admin-bg-2);
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      width: 600px;
+      max-width: 92vw;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .report-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--admin-border);
+    }
+    .report-modal-title {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--admin-text-1);
+    }
+    .report-modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .report-modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--admin-border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* ── Detail Section ── */
+    .detail-section {
+      margin-bottom: 20px;
+    }
+    .detail-section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--admin-text-3);
+      margin-bottom: 8px;
+    }
+    .detail-section-content {
+      background: var(--admin-bg-3);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .detail-section-content p {
+      font-size: 0.82rem;
+      color: var(--admin-text-2);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* ── Reporter/Claimant Row ── */
+    .person-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .person-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--admin-bg-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--admin-text-2);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .person-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .person-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .person-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--admin-text-1);
+    }
+    .person-email {
+      font-size: 0.72rem;
+      color: var(--admin-text-3);
+    }
+
+    /* ── Evidence Links ── */
+    .evidence-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .evidence-list li a {
+      font-size: 0.78rem;
+      color: var(--admin-grove-400);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .evidence-list li a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Counter Notice Section ── */
+    .counter-notice-box {
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      background: rgba(96, 165, 250, 0.04);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .counter-notice-box .counter-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+    .counter-notice-box p {
+      font-size: 0.78rem;
+      color: var(--admin-text-2);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* ── Outcome select ── */
+    .resolve-group {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .resolve-group.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== AUTH GATE (shown until admin role verified) ===== -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-gate-inner">
+      <div class="auth-gate-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2>SHIELD Admin</h2>
+      <p id="auth-gate-msg">Verifying credentials…</p>
+      <div class="auth-gate-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN LAYOUT ===== -->
+  <div class="admin-layout" id="admin-layout" style="display:none;">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">⚡ SHIELD</span>
+        <span class="sidebar-sub">Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="/admin" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+
+        <!-- Moderation -->
+        <a href="/admin/moderation" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Moderation
+          <span class="nav-badge" id="mod-count"></span>
+        </a>
+
+        <!-- Users -->
+        <a href="/admin/users" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Users
+        </a>
+
+        <!-- Reports & DMCA -->
+        <a href="/admin/reports" class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Reports &amp; DMCA
+          <span class="nav-badge" id="reports-count"></span>
+        </a>
+
+        <!-- Creators -->
+        <a href="/admin/creators" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Creators
+          <span class="nav-badge" id="creators-count"></span>
+        </a>
+
+        <!-- News CMS -->
+        <a href="/admin/news" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          News CMS
+        </a>
+
+        <!-- Support -->
+        <a href="/admin/support" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Support
+        </a>
+
+        <!-- Audit Log -->
+        <a href="/admin/audit" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Audit Log
+        </a>
+
+        <!-- Settings -->
+        <a href="/admin/settings" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="admin-avatar"></div>
+          <div>
+            <div class="sidebar-name" id="admin-name">Admin</div>
+            <div class="sidebar-role">Administrator</div>
+          </div>
+        </div>
+        <a href="/home" class="sidebar-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Site
+        </a>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="admin-main">
+
+      <!-- Top Bar -->
+      <div class="admin-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1>Reports &amp; DMCA</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-time" id="topbar-time"></span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+
+        <!-- ===== TAB BAR ===== -->
+        <div class="tab-bar">
+          <button class="active" data-tab="reports">
+            Reports
+            <span class="tab-count" id="tab-reports-count">0</span>
+          </button>
+          <button data-tab="dmca">
+            DMCA Requests
+            <span class="tab-count" id="tab-dmca-count">0</span>
+          </button>
+        </div>
+
+        <!-- ===== REPORTS TAB ===== -->
+        <div class="tab-panel active" id="panel-reports">
+
+          <!-- Filter Pills -->
+          <div class="filter-pills" id="report-filters">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="pending">Pending</button>
+            <button class="filter-pill" data-filter="investigating">Investigating</button>
+            <button class="filter-pill" data-filter="resolved">Resolved</button>
+            <button class="filter-pill" data-filter="dismissed">Dismissed</button>
+          </div>
+
+          <!-- Reports Table -->
+          <div class="data-table-wrap">
+            <table class="data-table" id="reports-table">
+              <thead>
+                <tr>
+                  <th>Reporter</th>
+                  <th>Reported Item</th>
+                  <th>Type</th>
+                  <th>Reason</th>
+                  <th>Filed</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody">
+                <tr>
+                  <td colspan="7">
+                    <div class="empty-state" style="padding:40px 24px;">
+                      <div class="spinner lg"></div>
+                      <p class="text-muted mt-4">Loading reports…</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="data-table-footer" id="reports-footer" style="display:none;">
+              <span class="text-muted" id="reports-showing">Showing 0 reports</span>
+              <div class="pagination">
+                <button id="reports-btn-prev" disabled title="Previous page">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span class="text-muted" id="reports-page-indicator" style="padding:0 8px;font-family:var(--mono);font-size:0.72rem;">Page 1</span>
+                <button id="reports-btn-next" title="Next page">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /#panel-reports -->
+
+        <!-- ===== DMCA TAB ===== -->
+        <div class="tab-panel" id="panel-dmca">
+
+          <!-- Filter Pills -->
+          <div class="filter-pills" id="dmca-filters">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="pending">Pending</button>
+            <button class="filter-pill" data-filter="validated">Validated</button>
+            <button class="filter-pill" data-filter="counter-filed">Counter-Filed</button>
+            <button class="filter-pill" data-filter="resolved">Resolved</button>
+          </div>
+
+          <!-- DMCA Table -->
+          <div class="data-table-wrap">
+            <table class="data-table" id="dmca-table">
+              <thead>
+                <tr>
+                  <th>Claimant</th>
+                  <th>Content</th>
+                  <th>Filed</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dmca-tbody">
+                <tr>
+                  <td colspan="5">
+                    <div class="empty-state" style="padding:40px 24px;">
+                      <div class="spinner lg"></div>
+                      <p class="text-muted mt-4">Loading DMCA requests…</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="data-table-footer" id="dmca-footer" style="display:none;">
+              <span class="text-muted" id="dmca-showing">Showing 0 requests</span>
+              <div class="pagination">
+                <button id="dmca-btn-prev" disabled title="Previous page">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span class="text-muted" id="dmca-page-indicator" style="padding:0 8px;font-family:var(--mono);font-size:0.72rem;">Page 1</span>
+                <button id="dmca-btn-next" title="Next page">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /#panel-dmca -->
+
+      </div><!-- /.admin-content -->
+    </main>
+  </div><!-- /.admin-layout -->
+
+  <!-- ===== REPORT DETAIL MODAL ===== -->
+  <div class="report-modal-overlay" id="report-modal">
+    <div class="report-modal">
+      <div class="report-modal-header">
+        <span class="report-modal-title">Report Details</span>
+        <button class="modal-close" id="report-modal-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="report-modal-body" id="report-modal-body">
+        <!-- Populated by JS -->
+      </div>
+      <div class="report-modal-footer" id="report-modal-footer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DMCA DETAIL MODAL ===== -->
+  <div class="report-modal-overlay" id="dmca-modal">
+    <div class="report-modal">
+      <div class="report-modal-header">
+        <span class="report-modal-title">DMCA Request Details</span>
+        <button class="modal-close" id="dmca-modal-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="report-modal-body" id="dmca-modal-body">
+        <!-- Populated by JS -->
+      </div>
+      <div class="report-modal-footer" id="dmca-modal-footer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/admin-core.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Clock ──
+    function updateClock() {
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var timeStr = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+      var el = document.getElementById('topbar-time');
+      if (el) el.textContent = timeStr;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ── Sidebar toggle (mobile) ──
+    var toggleBtn = document.getElementById('sidebar-toggle');
+    var layout = document.getElementById('admin-layout');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        layout.classList.toggle('sidebar-open');
+      });
+    }
+
+    // ── State ──
+    var PAGE_SIZE = 25;
+    var reportPage = 1;
+    var dmcaPage = 1;
+    var allReports = [];
+    var filteredReports = [];
+    var allDmca = [];
+    var filteredDmca = [];
+    var reportLastDoc = null;
+    var dmcaLastDoc = null;
+    var reportPageHistory = [null];
+    var dmcaPageHistory = [null];
+    var currentReportFilter = 'all';
+    var currentDmcaFilter = 'all';
+    var selectedReport = null;
+    var selectedDmca = null;
+
+    // ── DOM refs ──
+    var reportsTbody = document.getElementById('reports-tbody');
+    var reportsFooter = document.getElementById('reports-footer');
+    var reportsShowing = document.getElementById('reports-showing');
+    var reportsPageInd = document.getElementById('reports-page-indicator');
+    var reportsBtnPrev = document.getElementById('reports-btn-prev');
+    var reportsBtnNext = document.getElementById('reports-btn-next');
+
+    var dmcaTbody = document.getElementById('dmca-tbody');
+    var dmcaFooter = document.getElementById('dmca-footer');
+    var dmcaShowing = document.getElementById('dmca-showing');
+    var dmcaPageInd = document.getElementById('dmca-page-indicator');
+    var dmcaBtnPrev = document.getElementById('dmca-btn-prev');
+    var dmcaBtnNext = document.getElementById('dmca-btn-next');
+
+    var reportModal = document.getElementById('report-modal');
+    var reportModalBody = document.getElementById('report-modal-body');
+    var reportModalFooter = document.getElementById('report-modal-footer');
+    var reportModalClose = document.getElementById('report-modal-close');
+
+    var dmcaModal = document.getElementById('dmca-modal');
+    var dmcaModalBody = document.getElementById('dmca-modal-body');
+    var dmcaModalFooter = document.getElementById('dmca-modal-footer');
+    var dmcaModalClose = document.getElementById('dmca-modal-close');
+
+    // ── Helpers ──
+    function esc(str) {
+      return MCAdmin.escapeHTML(str);
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '—';
+      var d;
+      if (ts.toDate && typeof ts.toDate === 'function') {
+        d = ts.toDate();
+      } else if (ts instanceof Date) {
+        d = ts;
+      } else if (typeof ts === 'number') {
+        d = new Date(ts > 1e12 ? ts : ts * 1000);
+      } else if (typeof ts === 'string') {
+        d = new Date(ts);
+      } else {
+        return '—';
+      }
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatTimeAgo(date) {
+      var seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (seconds < 60) return 'just now';
+      var minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return minutes + 'm ago';
+      var hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + 'h ago';
+      var days = Math.floor(hours / 24);
+      if (days < 7) return days + 'd ago';
+      return date.toLocaleDateString();
+    }
+
+    function statusDotClass(status) {
+      switch (status) {
+        case 'pending':       return 'pending';
+        case 'investigating': return 'investigating';
+        case 'resolved':      return 'active';
+        case 'dismissed':     return 'dismissed';
+        case 'validated':     return 'active';
+        case 'counter-filed': return 'investigating';
+        default:              return '';
+      }
+    }
+
+    function statusColor(status) {
+      switch (status) {
+        case 'pending':       return '#eab308';
+        case 'investigating': return '#3b82f6';
+        case 'resolved':      return '#4ade80';
+        case 'dismissed':     return '#737373';
+        case 'validated':     return '#4ade80';
+        case 'counter-filed': return '#3b82f6';
+        default:              return '#737373';
+      }
+    }
+
+    function typeBadgeClass(type) {
+      if (!type) return 'other';
+      var t = type.toLowerCase();
+      if (t === 'product' || t === 'plugin') return 'product';
+      if (t === 'user') return 'user';
+      if (t === 'review') return 'review';
+      return 'other';
+    }
+
+    function reasonBadgeClass(reason) {
+      if (!reason) return 'other';
+      var r = reason.toLowerCase();
+      if (r === 'malware') return 'malware';
+      if (r === 'piracy') return 'piracy';
+      if (r === 'inappropriate') return 'inappropriate';
+      if (r === 'harassment') return 'harassment';
+      if (r === 'fraud') return 'fraud';
+      return 'other';
+    }
+
+    function personAvatarHTML(user) {
+      var name = (user && (user.name || user.displayName)) || '?';
+      var initial = name.charAt(0).toUpperCase();
+      if (user && (user.photoURL || user.avatarURL)) {
+        return '<div class="person-avatar"><img src="' + esc(user.photoURL || user.avatarURL) + '" alt="" loading="lazy"></div>';
+      }
+      return '<div class="person-avatar">' + esc(initial) + '</div>';
+    }
+
+    // ── Tab switching ──
+    var tabBtns = document.querySelectorAll('.tab-bar button');
+    for (var t = 0; t < tabBtns.length; t++) {
+      tabBtns[t].addEventListener('click', function () {
+        var tab = this.getAttribute('data-tab');
+        // Deactivate all
+        for (var i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].classList.remove('active');
+        }
+        this.classList.add('active');
+        // Toggle panels
+        document.getElementById('panel-reports').classList.toggle('active', tab === 'reports');
+        document.getElementById('panel-dmca').classList.toggle('active', tab === 'dmca');
+      });
+    }
+
+    // ── Report filter pills ──
+    var reportFilterBtns = document.querySelectorAll('#report-filters .filter-pill');
+    for (var rf = 0; rf < reportFilterBtns.length; rf++) {
+      reportFilterBtns[rf].addEventListener('click', function () {
+        for (var i = 0; i < reportFilterBtns.length; i++) {
+          reportFilterBtns[i].classList.remove('active');
+        }
+        this.classList.add('active');
+        currentReportFilter = this.getAttribute('data-filter');
+        applyReportFilters();
+      });
+    }
+
+    // ── DMCA filter pills ──
+    var dmcaFilterBtns = document.querySelectorAll('#dmca-filters .filter-pill');
+    for (var df = 0; df < dmcaFilterBtns.length; df++) {
+      dmcaFilterBtns[df].addEventListener('click', function () {
+        for (var i = 0; i < dmcaFilterBtns.length; i++) {
+          dmcaFilterBtns[i].classList.remove('active');
+        }
+        this.classList.add('active');
+        currentDmcaFilter = this.getAttribute('data-filter');
+        applyDmcaFilters();
+      });
+    }
+
+    // ══════════════════════════════════════════
+    //  REPORTS
+    // ══════════════════════════════════════════
+
+    function loadReports(startAfterDoc) {
+      MCAdmin.reports.getAll(PAGE_SIZE, startAfterDoc).then(function (result) {
+        allReports = result.reports || result;
+        reportLastDoc = result.lastDoc || null;
+        applyReportFilters();
+
+        // Tab count
+        var countEl = document.getElementById('tab-reports-count');
+        if (countEl) countEl.textContent = (Array.isArray(allReports) ? allReports.length : 0);
+      }).catch(function (err) {
+        reportsTbody.innerHTML =
+          '<tr><td colspan="7">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon" style="background:rgba(239,68,68,0.1);color:var(--admin-red);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>' +
+              '<div class="empty-state-title">Failed to load reports</div>' +
+              '<div class="empty-state-desc">' + esc(err.message || 'Unknown error') + '</div>' +
+            '</div>' +
+          '</td></tr>';
+        console.error('[Reports] Load failed:', err);
+      });
+    }
+
+    function applyReportFilters() {
+      if (currentReportFilter === 'all') {
+        filteredReports = allReports.slice();
+      } else {
+        filteredReports = allReports.filter(function (r) {
+          return r.status === currentReportFilter;
+        });
+      }
+      renderReportsTable(filteredReports);
+    }
+
+    function renderReportsTable(reports) {
+      if (!reports || !reports.length) {
+        reportsTbody.innerHTML =
+          '<tr><td colspan="7">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>' +
+              '<div class="empty-state-title">No reports found</div>' +
+              '<div class="empty-state-desc">No reports match the current filter.</div>' +
+            '</div>' +
+          '</td></tr>';
+        reportsFooter.style.display = 'none';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < reports.length; i++) {
+        var r = reports[i];
+        var reporterName = (r.reporter && (r.reporter.name || r.reporter.displayName)) || r.reporterName || 'Unknown';
+        var reporterEmail = (r.reporter && r.reporter.email) || r.reporterEmail || '';
+        var itemName = r.reportedItemName || r.itemName || r.reportedItem || '—';
+        var type = r.type || r.reportType || 'Other';
+        var reason = r.reason || r.category || 'Other';
+        var status = r.status || 'pending';
+        var filed = r.createdAt || r.filedAt || null;
+
+        html += '<tr class="user-table-row" data-id="' + esc(r.id) + '" style="cursor:pointer;">';
+
+        // Reporter
+        html += '<td>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            personAvatarHTML(r.reporter) +
+            '<div>' +
+              '<div style="font-size:0.82rem;font-weight:500;color:var(--admin-text-1);">' + esc(reporterName) + '</div>' +
+              '<div style="font-size:0.7rem;color:var(--admin-text-3);">' + esc(reporterEmail) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</td>';
+
+        // Reported Item
+        html += '<td style="font-size:0.82rem;color:var(--admin-text-2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(itemName) + '</td>';
+
+        // Type
+        html += '<td><span class="type-badge ' + typeBadgeClass(type) + '">' + esc(type) + '</span></td>';
+
+        // Reason
+        html += '<td><span class="reason-badge ' + reasonBadgeClass(reason) + '">' + esc(reason) + '</span></td>';
+
+        // Filed
+        html += '<td style="white-space:nowrap;font-size:0.75rem;color:var(--admin-text-3);">' + formatDate(filed) + '</td>';
+
+        // Status
+        html += '<td><span class="status-label"><span class="status-dot" style="background:' + statusColor(status) + ';"></span>' + esc(status) + '</span></td>';
+
+        // Actions
+        html += '<td>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button class="btn-ghost btn-xs report-view" data-id="' + esc(r.id) + '">View</button>';
+
+        if (status === 'pending') {
+          html += '<button class="btn-ghost btn-xs report-investigate" data-id="' + esc(r.id) + '" style="color:#3b82f6;border-color:rgba(59,130,246,0.3);">Investigate</button>';
+        }
+        if (status === 'pending' || status === 'investigating') {
+          html += '<button class="btn-ghost btn-xs report-resolve" data-id="' + esc(r.id) + '" style="color:#4ade80;border-color:rgba(74,222,128,0.3);">Resolve</button>';
+          html += '<button class="btn-ghost btn-xs report-dismiss" data-id="' + esc(r.id) + '" style="color:#737373;border-color:rgba(115,115,115,0.3);">Dismiss</button>';
+        }
+
+        html += '</div></td>';
+        html += '</tr>';
+      }
+
+      reportsTbody.innerHTML = html;
+      reportsFooter.style.display = 'flex';
+      reportsShowing.textContent = 'Showing ' + reports.length + ' report' + (reports.length !== 1 ? 's' : '');
+      reportsPageInd.textContent = 'Page ' + reportPage;
+
+      // Wire click handlers
+      wireReportButtons();
+    }
+
+    function wireReportButtons() {
+      var viewBtns = reportsTbody.querySelectorAll('.report-view');
+      for (var i = 0; i < viewBtns.length; i++) {
+        viewBtns[i].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openReportModal(this.getAttribute('data-id'));
+        });
+      }
+
+      var invBtns = reportsTbody.querySelectorAll('.report-investigate');
+      for (var j = 0; j < invBtns.length; j++) {
+        invBtns[j].addEventListener('click', function (e) {
+          e.stopPropagation();
+          doReportAction(this.getAttribute('data-id'), 'investigate');
+        });
+      }
+
+      var resBtns = reportsTbody.querySelectorAll('.report-resolve');
+      for (var k = 0; k < resBtns.length; k++) {
+        resBtns[k].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openReportModal(this.getAttribute('data-id'), 'resolve');
+        });
+      }
+
+      var disBtns = reportsTbody.querySelectorAll('.report-dismiss');
+      for (var l = 0; l < disBtns.length; l++) {
+        disBtns[l].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openReportModal(this.getAttribute('data-id'), 'dismiss');
+        });
+      }
+
+      // Row click => view
+      var rows = reportsTbody.querySelectorAll('.user-table-row');
+      for (var r = 0; r < rows.length; r++) {
+        rows[r].addEventListener('click', function () {
+          openReportModal(this.getAttribute('data-id'));
+        });
+      }
+    }
+
+    // ── Report Pagination ──
+    reportsBtnPrev.addEventListener('click', function () {
+      if (reportPage <= 1) return;
+      reportPage--;
+      loadReports(reportPageHistory[reportPage - 1] || null);
+    });
+    reportsBtnNext.addEventListener('click', function () {
+      if (!reportLastDoc) return;
+      reportPageHistory[reportPage] = reportLastDoc;
+      reportPage++;
+      loadReports(reportLastDoc);
+    });
+
+    // ── Report Quick Actions ──
+    function doReportAction(id, action) {
+      var report = findReportById(id);
+      if (!report) return;
+
+      if (action === 'investigate') {
+        MCAdmin.reports.investigate(id).then(function () {
+          MCAdmin.toast('Report marked as investigating', 'success');
+          reloadReports();
+        }).catch(function (err) {
+          MCAdmin.toast('Failed: ' + err.message, 'error');
+        });
+      }
+    }
+
+    function findReportById(id) {
+      for (var i = 0; i < allReports.length; i++) {
+        if (allReports[i].id === id) return allReports[i];
+      }
+      return null;
+    }
+
+    function reloadReports() {
+      loadReports(reportPageHistory[reportPage - 1] || null);
+    }
+
+    // ── Report Detail Modal ──
+    function openReportModal(id, actionMode) {
+      var report = findReportById(id);
+      if (!report) {
+        MCAdmin.toast('Report not found', 'error');
+        return;
+      }
+      selectedReport = report;
+
+      var reporterName = (report.reporter && (report.reporter.name || report.reporter.displayName)) || report.reporterName || 'Unknown';
+      var reporterEmail = (report.reporter && report.reporter.email) || report.reporterEmail || '';
+      var itemName = report.reportedItemName || report.itemName || report.reportedItem || '—';
+      var type = report.type || report.reportType || 'Other';
+      var reason = report.reason || report.category || 'Other';
+      var status = report.status || 'pending';
+      var description = report.description || report.details || '';
+      var adminNotes = report.adminNotes || '';
+
+      var html = '';
+
+      // Reporter info
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Reporter</div>';
+      html += '<div class="detail-section-content">';
+      html += '<div class="person-row">';
+      html += personAvatarHTML(report.reporter);
+      html += '<div class="person-info">';
+      html += '<span class="person-name">' + esc(reporterName) + '</span>';
+      html += '<span class="person-email">' + esc(reporterEmail) + '</span>';
+      html += '</div>';
+      html += '</div>';
+      html += '</div></div>';
+
+      // Reported item
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Reported Item</div>';
+      html += '<div class="detail-section-content">';
+      html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">';
+      html += '<span class="type-badge ' + typeBadgeClass(type) + '">' + esc(type) + '</span>';
+      html += '<span style="font-size:0.85rem;font-weight:600;color:var(--admin-text-1);">' + esc(itemName) + '</span>';
+      html += '</div>';
+      if (report.reportedItemId) {
+        html += '<span class="admin-code" style="font-size:0.65rem;">' + esc(report.reportedItemId) + '</span>';
+      }
+      html += '</div></div>';
+
+      // Reason + description
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Reason</div>';
+      html += '<div class="detail-section-content">';
+      html += '<div style="margin-bottom:8px;"><span class="reason-badge ' + reasonBadgeClass(reason) + '">' + esc(reason) + '</span></div>';
+      if (description) {
+        html += '<p>' + esc(description) + '</p>';
+      } else {
+        html += '<p style="color:var(--admin-text-3);font-style:italic;">No additional details provided.</p>';
+      }
+      html += '</div></div>';
+
+      // Status
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Status</div>';
+      html += '<div class="detail-section-content">';
+      html += '<span class="status-label"><span class="status-dot" style="background:' + statusColor(status) + ';"></span>' + esc(status) + '</span>';
+      html += '<span style="margin-left:12px;font-size:0.72rem;color:var(--admin-text-3);">Filed ' + formatDate(report.createdAt || report.filedAt) + '</span>';
+      html += '</div></div>';
+
+      // Admin notes
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Admin Notes</div>';
+      html += '<textarea class="form-textarea" id="report-admin-notes" rows="3" placeholder="Add internal notes about this report…" style="width:100%;box-sizing:border-box;">' + esc(adminNotes) + '</textarea>';
+      html += '</div>';
+
+      // Resolve outcome (hidden by default)
+      html += '<div class="resolve-group" id="report-resolve-group">';
+      html += '<label style="font-size:0.78rem;font-weight:500;color:var(--admin-text-2);">Outcome:</label>';
+      html += '<select id="report-outcome" style="flex:1;">';
+      html += '<option value="warning">Warning Issued</option>';
+      html += '<option value="content_removed">Content Removed</option>';
+      html += '<option value="user_banned">User Banned</option>';
+      html += '<option value="no_action">No Action</option>';
+      html += '</select>';
+      html += '</div>';
+
+      // Dismiss reason (hidden by default)
+      html += '<div class="resolve-group" id="report-dismiss-group">';
+      html += '<label style="font-size:0.78rem;font-weight:500;color:var(--admin-text-2);">Dismiss reason:</label>';
+      html += '<input type="text" id="report-dismiss-reason" class="form-input" placeholder="e.g. Insufficient evidence" style="flex:1;">';
+      html += '</div>';
+
+      reportModalBody.innerHTML = html;
+
+      // Footer actions
+      var footerHtml = '';
+      if (status === 'pending') {
+        footerHtml += '<button class="btn-primary btn-sm" id="act-investigate" style="background:#3b82f6;">Start Investigation</button>';
+      }
+      if (status === 'pending' || status === 'investigating') {
+        footerHtml += '<button class="btn-primary btn-sm" id="act-resolve" style="background:var(--admin-grove-600);">Resolve</button>';
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-dismiss" style="color:#737373;">Dismiss</button>';
+      }
+      footerHtml += '<div style="flex:1;"></div>';
+      footerHtml += '<button class="btn-ghost btn-sm" id="act-save-notes">Save Notes</button>';
+
+      reportModalFooter.innerHTML = footerHtml;
+
+      // If actionMode was provided, auto-show the right section
+      if (actionMode === 'resolve') {
+        var rg = document.getElementById('report-resolve-group');
+        if (rg) rg.classList.add('show');
+      } else if (actionMode === 'dismiss') {
+        var dg = document.getElementById('report-dismiss-group');
+        if (dg) dg.classList.add('show');
+      }
+
+      // Wire modal actions
+      wireReportModalActions(report);
+
+      reportModal.classList.add('open');
+    }
+
+    function wireReportModalActions(report) {
+      var actInvestigate = document.getElementById('act-investigate');
+      var actResolve = document.getElementById('act-resolve');
+      var actDismiss = document.getElementById('act-dismiss');
+      var actSaveNotes = document.getElementById('act-save-notes');
+      var resolveGroup = document.getElementById('report-resolve-group');
+      var dismissGroup = document.getElementById('report-dismiss-group');
+
+      if (actInvestigate) {
+        actInvestigate.addEventListener('click', function () {
+          actInvestigate.disabled = true;
+          actInvestigate.textContent = 'Processing…';
+          var notes = document.getElementById('report-admin-notes').value.trim();
+          MCAdmin.reports.investigate(report.id, { adminNotes: notes }).then(function () {
+            MCAdmin.toast('Investigation started', 'success');
+            closeReportModal();
+            reloadReports();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actInvestigate.disabled = false;
+            actInvestigate.textContent = 'Start Investigation';
+          });
+        });
+      }
+
+      if (actResolve) {
+        actResolve.addEventListener('click', function () {
+          // Toggle resolve group visibility
+          if (!resolveGroup.classList.contains('show')) {
+            resolveGroup.classList.add('show');
+            if (dismissGroup) dismissGroup.classList.remove('show');
+            return;
+          }
+          // Submit
+          actResolve.disabled = true;
+          actResolve.textContent = 'Resolving…';
+          var outcome = document.getElementById('report-outcome').value;
+          var notes = document.getElementById('report-admin-notes').value.trim();
+          MCAdmin.reports.resolve(report.id, { outcome: outcome, adminNotes: notes }).then(function () {
+            MCAdmin.toast('Report resolved — ' + outcome.replace(/_/g, ' '), 'success');
+            closeReportModal();
+            reloadReports();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actResolve.disabled = false;
+            actResolve.textContent = 'Resolve';
+          });
+        });
+      }
+
+      if (actDismiss) {
+        actDismiss.addEventListener('click', function () {
+          // Toggle dismiss group visibility
+          if (!dismissGroup.classList.contains('show')) {
+            dismissGroup.classList.add('show');
+            if (resolveGroup) resolveGroup.classList.remove('show');
+            return;
+          }
+          // Submit
+          var dismissReason = document.getElementById('report-dismiss-reason').value.trim();
+          if (!dismissReason) {
+            MCAdmin.toast('Please provide a dismiss reason', 'warning');
+            return;
+          }
+          actDismiss.disabled = true;
+          actDismiss.textContent = 'Dismissing…';
+          var notes = document.getElementById('report-admin-notes').value.trim();
+          MCAdmin.reports.dismiss(report.id, { reason: dismissReason, adminNotes: notes }).then(function () {
+            MCAdmin.toast('Report dismissed', 'success');
+            closeReportModal();
+            reloadReports();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actDismiss.disabled = false;
+            actDismiss.textContent = 'Dismiss';
+          });
+        });
+      }
+
+      if (actSaveNotes) {
+        actSaveNotes.addEventListener('click', function () {
+          var notes = document.getElementById('report-admin-notes').value.trim();
+          actSaveNotes.disabled = true;
+          actSaveNotes.textContent = 'Saving…';
+          MCAdmin.reports.updateNotes(report.id, notes).then(function () {
+            MCAdmin.toast('Notes saved', 'success');
+            actSaveNotes.disabled = false;
+            actSaveNotes.textContent = 'Save Notes';
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actSaveNotes.disabled = false;
+            actSaveNotes.textContent = 'Save Notes';
+          });
+        });
+      }
+    }
+
+    function closeReportModal() {
+      reportModal.classList.remove('open');
+      selectedReport = null;
+    }
+
+    reportModalClose.addEventListener('click', closeReportModal);
+    reportModal.addEventListener('click', function (e) {
+      if (e.target === reportModal) closeReportModal();
+    });
+
+    // ══════════════════════════════════════════
+    //  DMCA
+    // ══════════════════════════════════════════
+
+    function loadDmca(startAfterDoc) {
+      MCAdmin.dmca.getAll(PAGE_SIZE, startAfterDoc).then(function (result) {
+        allDmca = result.requests || result;
+        dmcaLastDoc = result.lastDoc || null;
+        applyDmcaFilters();
+
+        // Tab count
+        var countEl = document.getElementById('tab-dmca-count');
+        if (countEl) countEl.textContent = (Array.isArray(allDmca) ? allDmca.length : 0);
+      }).catch(function (err) {
+        dmcaTbody.innerHTML =
+          '<tr><td colspan="5">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon" style="background:rgba(239,68,68,0.1);color:var(--admin-red);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>' +
+              '<div class="empty-state-title">Failed to load DMCA requests</div>' +
+              '<div class="empty-state-desc">' + esc(err.message || 'Unknown error') + '</div>' +
+            '</div>' +
+          '</td></tr>';
+        console.error('[DMCA] Load failed:', err);
+      });
+    }
+
+    function applyDmcaFilters() {
+      if (currentDmcaFilter === 'all') {
+        filteredDmca = allDmca.slice();
+      } else {
+        filteredDmca = allDmca.filter(function (d) {
+          return d.status === currentDmcaFilter;
+        });
+      }
+      renderDmcaTable(filteredDmca);
+    }
+
+    function renderDmcaTable(requests) {
+      if (!requests || !requests.length) {
+        dmcaTbody.innerHTML =
+          '<tr><td colspan="5">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>' +
+              '<div class="empty-state-title">No DMCA requests found</div>' +
+              '<div class="empty-state-desc">No requests match the current filter.</div>' +
+            '</div>' +
+          '</td></tr>';
+        dmcaFooter.style.display = 'none';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < requests.length; i++) {
+        var d = requests[i];
+        var claimantName = (d.claimant && (d.claimant.name || d.claimant.displayName)) || d.claimantName || 'Unknown';
+        var claimantEmail = (d.claimant && d.claimant.email) || d.claimantEmail || '';
+        var content = d.contentTitle || d.infringingContent || d.contentName || '—';
+        var status = d.status || 'pending';
+        var filed = d.createdAt || d.filedAt || null;
+
+        html += '<tr class="user-table-row" data-id="' + esc(d.id) + '" style="cursor:pointer;">';
+
+        // Claimant
+        html += '<td>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            personAvatarHTML(d.claimant) +
+            '<div>' +
+              '<div style="font-size:0.82rem;font-weight:500;color:var(--admin-text-1);">' + esc(claimantName) + '</div>' +
+              '<div style="font-size:0.7rem;color:var(--admin-text-3);">' + esc(claimantEmail) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</td>';
+
+        // Content
+        html += '<td style="font-size:0.82rem;color:var(--admin-text-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(content) + '</td>';
+
+        // Filed
+        html += '<td style="white-space:nowrap;font-size:0.75rem;color:var(--admin-text-3);">' + formatDate(filed) + '</td>';
+
+        // Status
+        html += '<td><span class="status-label"><span class="status-dot" style="background:' + statusColor(status) + ';"></span>' + esc(status) + '</span></td>';
+
+        // Actions
+        html += '<td>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button class="btn-ghost btn-xs dmca-view" data-id="' + esc(d.id) + '">View</button>';
+
+        if (status === 'pending') {
+          html += '<button class="btn-ghost btn-xs dmca-validate" data-id="' + esc(d.id) + '" style="color:#4ade80;border-color:rgba(74,222,128,0.3);">Validate</button>';
+          html += '<button class="btn-ghost btn-xs dmca-counter" data-id="' + esc(d.id) + '" style="color:#3b82f6;border-color:rgba(59,130,246,0.3);">Counter</button>';
+        }
+        if (status === 'validated' || status === 'counter-filed') {
+          html += '<button class="btn-ghost btn-xs dmca-resolve" data-id="' + esc(d.id) + '" style="color:#4ade80;border-color:rgba(74,222,128,0.3);">Resolve</button>';
+        }
+
+        html += '</div></td>';
+        html += '</tr>';
+      }
+
+      dmcaTbody.innerHTML = html;
+      dmcaFooter.style.display = 'flex';
+      dmcaShowing.textContent = 'Showing ' + requests.length + ' request' + (requests.length !== 1 ? 's' : '');
+      dmcaPageInd.textContent = 'Page ' + dmcaPage;
+
+      wireDmcaButtons();
+    }
+
+    function wireDmcaButtons() {
+      var viewBtns = dmcaTbody.querySelectorAll('.dmca-view');
+      for (var i = 0; i < viewBtns.length; i++) {
+        viewBtns[i].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openDmcaModal(this.getAttribute('data-id'));
+        });
+      }
+
+      var valBtns = dmcaTbody.querySelectorAll('.dmca-validate');
+      for (var j = 0; j < valBtns.length; j++) {
+        valBtns[j].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openDmcaModal(this.getAttribute('data-id'), 'validate');
+        });
+      }
+
+      var counterBtns = dmcaTbody.querySelectorAll('.dmca-counter');
+      for (var k = 0; k < counterBtns.length; k++) {
+        counterBtns[k].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openDmcaModal(this.getAttribute('data-id'), 'counter');
+        });
+      }
+
+      var resBtns = dmcaTbody.querySelectorAll('.dmca-resolve');
+      for (var l = 0; l < resBtns.length; l++) {
+        resBtns[l].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openDmcaModal(this.getAttribute('data-id'), 'resolve');
+        });
+      }
+
+      // Row click => view
+      var rows = dmcaTbody.querySelectorAll('.user-table-row');
+      for (var r = 0; r < rows.length; r++) {
+        rows[r].addEventListener('click', function () {
+          openDmcaModal(this.getAttribute('data-id'));
+        });
+      }
+    }
+
+    // ── DMCA Pagination ──
+    dmcaBtnPrev.addEventListener('click', function () {
+      if (dmcaPage <= 1) return;
+      dmcaPage--;
+      loadDmca(dmcaPageHistory[dmcaPage - 1] || null);
+    });
+    dmcaBtnNext.addEventListener('click', function () {
+      if (!dmcaLastDoc) return;
+      dmcaPageHistory[dmcaPage] = dmcaLastDoc;
+      dmcaPage++;
+      loadDmca(dmcaLastDoc);
+    });
+
+    function findDmcaById(id) {
+      for (var i = 0; i < allDmca.length; i++) {
+        if (allDmca[i].id === id) return allDmca[i];
+      }
+      return null;
+    }
+
+    function reloadDmca() {
+      loadDmca(dmcaPageHistory[dmcaPage - 1] || null);
+    }
+
+    // ── DMCA Detail Modal ──
+    function openDmcaModal(id, actionMode) {
+      var req = findDmcaById(id);
+      if (!req) {
+        MCAdmin.toast('DMCA request not found', 'error');
+        return;
+      }
+      selectedDmca = req;
+
+      var claimantName = (req.claimant && (req.claimant.name || req.claimant.displayName)) || req.claimantName || 'Unknown';
+      var claimantEmail = (req.claimant && req.claimant.email) || req.claimantEmail || '';
+      var contentTitle = req.contentTitle || req.infringingContent || req.contentName || '—';
+      var status = req.status || 'pending';
+      var copyrightedWork = req.copyrightedWork || req.originalWork || '';
+      var infringingUrl = req.infringingUrl || req.infringingLink || '';
+      var evidence = req.evidence || req.evidenceLinks || [];
+      var counterNotice = req.counterNotice || null;
+      var description = req.description || req.details || '';
+
+      var html = '';
+
+      // Claimant info
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Claimant</div>';
+      html += '<div class="detail-section-content">';
+      html += '<div class="person-row">';
+      html += personAvatarHTML(req.claimant);
+      html += '<div class="person-info">';
+      html += '<span class="person-name">' + esc(claimantName) + '</span>';
+      html += '<span class="person-email">' + esc(claimantEmail) + '</span>';
+      html += '</div>';
+      html += '</div>';
+      html += '</div></div>';
+
+      // Copyrighted work description
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Copyrighted Work</div>';
+      html += '<div class="detail-section-content">';
+      if (copyrightedWork) {
+        html += '<p>' + esc(copyrightedWork) + '</p>';
+      } else {
+        html += '<p style="color:var(--admin-text-3);font-style:italic;">No description provided.</p>';
+      }
+      html += '</div></div>';
+
+      // Infringing content / URL
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Infringing Content</div>';
+      html += '<div class="detail-section-content">';
+      html += '<div style="font-size:0.85rem;font-weight:600;color:var(--admin-text-1);margin-bottom:6px;">' + esc(contentTitle) + '</div>';
+      if (infringingUrl) {
+        html += '<a href="' + esc(infringingUrl) + '" target="_blank" rel="noopener" style="font-size:0.78rem;color:var(--admin-grove-400);word-break:break-all;">' + esc(infringingUrl) + '</a>';
+      }
+      if (description) {
+        html += '<p style="margin-top:8px;">' + esc(description) + '</p>';
+      }
+      html += '</div></div>';
+
+      // Evidence
+      if (evidence.length > 0) {
+        html += '<div class="detail-section">';
+        html += '<div class="detail-section-label">Evidence / Links</div>';
+        html += '<div class="detail-section-content">';
+        html += '<ul class="evidence-list">';
+        for (var e = 0; e < evidence.length; e++) {
+          var link = typeof evidence[e] === 'string' ? evidence[e] : (evidence[e].url || evidence[e].link || '');
+          var label = (evidence[e].label || evidence[e].name) || link;
+          html += '<li><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(label) + '</a></li>';
+        }
+        html += '</ul>';
+        html += '</div></div>';
+      }
+
+      // Counter-notice section
+      if (counterNotice) {
+        html += '<div class="detail-section">';
+        html += '<div class="detail-section-label">Counter-Notice</div>';
+        html += '<div class="counter-notice-box">';
+        html += '<div class="counter-label">Counter-notice filed</div>';
+        if (counterNotice.filerName) {
+          html += '<p><strong>Filed by:</strong> ' + esc(counterNotice.filerName) + '</p>';
+        }
+        if (counterNotice.statement) {
+          html += '<p style="margin-top:6px;">' + esc(counterNotice.statement) + '</p>';
+        }
+        if (counterNotice.filedAt) {
+          html += '<p style="margin-top:6px;font-size:0.72rem;color:var(--admin-text-3);">Filed: ' + formatDate(counterNotice.filedAt) + '</p>';
+        }
+        html += '</div></div>';
+      }
+
+      // Status
+      html += '<div class="detail-section">';
+      html += '<div class="detail-section-label">Status</div>';
+      html += '<div class="detail-section-content">';
+      html += '<span class="status-label"><span class="status-dot" style="background:' + statusColor(status) + ';"></span>' + esc(status) + '</span>';
+      html += '<span style="margin-left:12px;font-size:0.72rem;color:var(--admin-text-3);">Filed ' + formatDate(req.createdAt || req.filedAt) + '</span>';
+      html += '</div></div>';
+
+      dmcaModalBody.innerHTML = html;
+
+      // Footer actions
+      var footerHtml = '';
+      if (status === 'pending') {
+        footerHtml += '<button class="btn-primary btn-sm" id="dmca-act-validate" style="background:var(--admin-grove-600);">Validate Claim</button>';
+        footerHtml += '<button class="btn-ghost btn-sm" id="dmca-act-counter" style="color:#3b82f6;border-color:rgba(59,130,246,0.3);">Request Counter-Notice</button>';
+      }
+      if (status === 'validated' || status === 'counter-filed') {
+        footerHtml += '<button class="btn-primary btn-sm" id="dmca-act-resolve" style="background:var(--admin-grove-600);">Resolve</button>';
+      }
+      footerHtml += '<div style="flex:1;"></div>';
+      footerHtml += '<button class="btn-ghost btn-sm" id="dmca-act-close">Close</button>';
+
+      dmcaModalFooter.innerHTML = footerHtml;
+
+      // Wire modal actions
+      wireDmcaModalActions(req);
+
+      dmcaModal.classList.add('open');
+    }
+
+    function wireDmcaModalActions(req) {
+      var actValidate = document.getElementById('dmca-act-validate');
+      var actCounter = document.getElementById('dmca-act-counter');
+      var actResolve = document.getElementById('dmca-act-resolve');
+      var actClose = document.getElementById('dmca-act-close');
+
+      if (actValidate) {
+        actValidate.addEventListener('click', function () {
+          actValidate.disabled = true;
+          actValidate.textContent = 'Validating…';
+          MCAdmin.dmca.validate(req.id).then(function () {
+            MCAdmin.toast('DMCA claim validated', 'success');
+            closeDmcaModal();
+            reloadDmca();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actValidate.disabled = false;
+            actValidate.textContent = 'Validate Claim';
+          });
+        });
+      }
+
+      if (actCounter) {
+        actCounter.addEventListener('click', function () {
+          actCounter.disabled = true;
+          actCounter.textContent = 'Requesting…';
+          MCAdmin.dmca.requestCounter(req.id).then(function () {
+            MCAdmin.toast('Counter-notice requested', 'success');
+            closeDmcaModal();
+            reloadDmca();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actCounter.disabled = false;
+            actCounter.textContent = 'Request Counter-Notice';
+          });
+        });
+      }
+
+      if (actResolve) {
+        actResolve.addEventListener('click', function () {
+          actResolve.disabled = true;
+          actResolve.textContent = 'Resolving…';
+          MCAdmin.dmca.resolve(req.id).then(function () {
+            MCAdmin.toast('DMCA request resolved', 'success');
+            closeDmcaModal();
+            reloadDmca();
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+            actResolve.disabled = false;
+            actResolve.textContent = 'Resolve';
+          });
+        });
+      }
+
+      if (actClose) {
+        actClose.addEventListener('click', closeDmcaModal);
+      }
+    }
+
+    function closeDmcaModal() {
+      dmcaModal.classList.remove('open');
+      selectedDmca = null;
+    }
+
+    dmcaModalClose.addEventListener('click', closeDmcaModal);
+    dmcaModal.addEventListener('click', function (e) {
+      if (e.target === dmcaModal) closeDmcaModal();
+    });
+
+    // ══════════════════════════════════════════
+    //  BOOT
+    // ══════════════════════════════════════════
+
+    function boot() {
+      if (typeof MCAdmin === 'undefined') {
+        setTimeout(boot, 50);
+        return;
+      }
+
+      MCAdmin.init().then(function (admin) {
+        // Auth gate passed — show layout
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('admin-layout').style.display = '';
+
+        // Populate admin user info
+        if (admin && admin.displayName) {
+          document.getElementById('admin-name').textContent = admin.displayName;
+          var avatarEl = document.getElementById('admin-avatar');
+          if (admin.photoURL) {
+            avatarEl.style.backgroundImage = 'url(' + admin.photoURL + ')';
+          } else {
+            avatarEl.textContent = admin.displayName.charAt(0).toUpperCase();
+          }
+        }
+
+        // Load both data sets
+        loadReports(null);
+        loadDmca(null);
+
+      }).catch(function (err) {
+        // Auth failed — show error
+        var msg = document.getElementById('auth-gate-msg');
+        var spinner = document.querySelector('.auth-gate-spinner');
+        if (spinner) spinner.style.display = 'none';
+        if (msg) {
+          msg.textContent = err.message || 'Access denied. Admin privileges required.';
+          msg.style.color = '#f87171';
+        }
+      });
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

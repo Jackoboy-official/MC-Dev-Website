@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DMCA Takedown & Copyright Protection | MC Dev</title>
+  <meta name="description" content="File a DMCA takedown or counter-notice on MC Dev. Report stolen Minecraft plugins, mods, or content. We protect creators' intellectual property.">
+  <link rel="canonical" href="https://mcdev.store/dmca">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="DMCA Policy & Copyright Protection | MC Dev">
+  <meta property="og:description" content="Report stolen Minecraft plugins or content. File takedown requests or counter-notices.">
+  <meta property="og:url" content="https://mcdev.store/dmca">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DMCA Takedown | MC Dev">
+  <meta name="twitter:description" content="File a DMCA takedown on MC Dev. Report stolen plugins, mods, or content. We protect creators' IP.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/legal.css">
+<style>
+    /* ── DMCA Form ── */
+    .dmca-form {
+      margin-top: 24px;
+    }
+    .dmca-form-group {
+      margin-bottom: 20px;
+    }
+    .dmca-form-group label {
+      display: block;
+      font-family: var(--body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-bottom: 8px;
+    }
+    .dmca-form-group input[type="text"],
+    .dmca-form-group input[type="email"],
+    .dmca-form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: var(--body);
+      font-size: 0.88rem;
+      color: var(--text-1);
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dmca-form-group input[type="text"]:focus,
+    .dmca-form-group input[type="email"]:focus,
+    .dmca-form-group textarea:focus {
+      border-color: var(--grove-500);
+      box-shadow: 0 0 0 3px rgba(26, 128, 73, 0.15);
+    }
+    .dmca-form-group input::placeholder,
+    .dmca-form-group textarea::placeholder {
+      color: var(--text-3);
+    }
+    .dmca-form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    .dmca-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .dmca-checkbox input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--grove-500);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .dmca-checkbox label {
+      font-size: 0.85rem;
+      color: var(--text-2);
+      line-height: 1.55;
+      cursor: pointer;
+    }
+    .dmca-submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      font-family: var(--body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--grove-500);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .dmca-submit-btn:hover {
+      background: var(--grove-600);
+    }
+    .dmca-submit-btn:active {
+      transform: scale(0.97);
+    }
+    .dmca-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* ── Status messages ── */
+    .dmca-status {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .dmca-status.success {
+      display: block;
+      background: rgba(26, 128, 73, 0.1);
+      border: 1px solid rgba(26, 128, 73, 0.25);
+      color: var(--grove-300);
+    }
+    .dmca-status.error {
+      display: block;
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== CONTENT ===== -->
+  <main class="legal-page">
+    <div class="container">
+
+      <div class="legal-header">
+        <h1>DMCA Policy &amp; Copyright Protection</h1>
+        <span class="legal-date">Last updated June 2026</span>
+      </div>
+
+      <div class="legal-toc">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#takedown-request">Filing a Takedown Request</a></li>
+          <li><a href="#counter-notice">Counter-Notice Procedure</a></li>
+          <li><a href="#repeat-infringer">Repeat Infringer Policy</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </div>
+
+      <div class="legal-content">
+
+        <section class="legal-section" id="introduction">
+          <h2>1. Introduction</h2>
+          <p>MC Dev respects the intellectual property rights of creators, developers, and all rights holders. We are committed to complying with the Digital Millennium Copyright Act (DMCA) and responding promptly to valid notices of alleged copyright infringement.</p>
+          <p>If you believe that content hosted on MC Dev infringes upon your copyrighted work, you may submit a takedown request using the form below. We take every report seriously and will review all properly filed notices in accordance with applicable law.</p>
+          <p>MC Dev acts as an intermediary platform and does not pre-screen all user-submitted content. However, we maintain robust procedures for addressing copyright concerns and removing infringing material when properly notified.</p>
+        </section>
+
+        <section class="legal-section" id="takedown-request">
+          <h2>2. Filing a Takedown Request</h2>
+          <p>To file a DMCA takedown request, please complete the form below with all required information. Incomplete submissions may delay the review process. Under the DMCA, your notice must include the following:</p>
+          <ul>
+            <li>Identification of the copyrighted work you claim has been infringed</li>
+            <li>Identification of the material on MC Dev that you claim is infringing, with enough detail for us to locate it</li>
+            <li>Your contact information so we can reach you regarding the complaint</li>
+            <li>A statement that you have a good faith belief that the use is not authorized by the copyright owner</li>
+          </ul>
+
+          <form id="dmca-form" class="dmca-form" novalidate>
+            <div class="dmca-form-group">
+              <label for="dmca-name">Full Name <span style="color:var(--grove-400)">*</span></label>
+              <input type="text" id="dmca-name" placeholder="Your legal full name" required>
+            </div>
+            <div class="dmca-form-group">
+              <label for="dmca-email">Email Address <span style="color:var(--grove-400)">*</span></label>
+              <input type="email" id="dmca-email" placeholder="you@example.com" required>
+            </div>
+            <div class="dmca-form-group">
+              <label for="dmca-url">URL of Infringing Content <span style="color:var(--grove-400)">*</span></label>
+              <input type="text" id="dmca-url" placeholder="https://mcdev.store/..." required>
+            </div>
+            <div class="dmca-form-group">
+              <label for="dmca-description">Description of Your Original Work <span style="color:var(--grove-400)">*</span></label>
+              <textarea id="dmca-description" placeholder="Describe the original copyrighted work that you believe has been infringed, including where it was originally published..." required></textarea>
+            </div>
+            <div class="dmca-checkbox">
+              <input type="checkbox" id="dmca-declaration" required>
+              <label for="dmca-declaration">I have a good faith belief that the use of the material is not authorized by the copyright owner, its agent, or the law. I understand that filing a false DMCA claim may result in legal liability.</label>
+            </div>
+            <button type="submit" class="dmca-submit-btn" id="dmca-submit-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+              Submit Takedown Request
+            </button>
+            <div id="dmca-status" class="dmca-status"></div>
+          </form>
+        </section>
+
+        <section class="legal-section" id="counter-notice">
+          <h2>3. Counter-Notice Procedure</h2>
+          <p>If you believe your content was removed from MC Dev in error or that you have authorization to use the material in question, you may file a counter-notice. A valid counter-notice must include:</p>
+          <ul>
+            <li>Your full legal name, address, and contact information</li>
+            <li>Identification of the material that was removed and its location on MC Dev prior to removal</li>
+            <li>A statement under penalty of perjury that you have a good faith belief the material was removed or disabled as a result of mistake or misidentification</li>
+            <li>Your consent to the jurisdiction of the federal court in your district and agreement to accept service of process from the complaining party</li>
+            <li>Your physical or electronic signature</li>
+          </ul>
+          <p>Counter-notices should be sent to <a href="mailto:dmca@mcdev.store">dmca@mcdev.store</a>. Upon receiving a valid counter-notice, MC Dev will forward it to the original complainant and restore the removed material within 10–14 business days unless the complainant files a court action seeking to restrain the alleged infringer.</p>
+        </section>
+
+        <section class="legal-section" id="repeat-infringer">
+          <h2>4. Repeat Infringer Policy</h2>
+          <p>MC Dev maintains a strict repeat infringer policy in accordance with the DMCA. We will terminate the accounts of users who are found to be repeat infringers of copyright.</p>
+          <ul>
+            <li><strong>First offense:</strong> The infringing content is removed and the account holder receives a formal warning via email</li>
+            <li><strong>Second offense:</strong> The infringing content is removed, the account is temporarily suspended, and all active listings may be placed under review</li>
+            <li><strong>Third offense:</strong> The account is permanently terminated and the user is prohibited from creating new accounts on MC Dev</li>
+          </ul>
+          <p>MC Dev reserves the right to terminate any account at any time if the infringement is deemed severe, willful, or commercially motivated, even on a first offense. All determinations are made at MC Dev's sole discretion.</p>
+        </section>
+
+        <div class="legal-contact" id="contact">
+          <h2>5. Contact</h2>
+          <p>For DMCA-related inquiries, you can reach our designated copyright agent at <a href="mailto:dmca@mcdev.store">dmca@mcdev.store</a>. For general platform support, visit our <a href="/support">Support page</a>.</p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MC Dev — Maintenance</title>
+  <meta name="description" content="MC Dev is temporarily undergoing maintenance. We'll be back shortly.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #070808;
+      --surface: #0e100f;
+      --border: rgba(255,255,255,0.06);
+      --green: #1A8049;
+      --green-light: #22c55e;
+      --text: #f0f2f0;
+      --text-secondary: #8a9a8a;
+      --text-dim: #505850;
+      --sans: 'Inter', -apple-system, sans-serif;
+      --radius: 12px;
+    }
+
+    html { height: 100%; }
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-glow {
+      position: fixed; top: -200px; left: 50%; width: 800px; height: 800px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(26,128,73,0.07) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .main {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 560px; text-align: center;
+    }
+
+    /* Logo */
+    .logo {
+      margin-bottom: 3rem;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+    }
+    .logo svg { width: 40px; height: 40px; }
+    .logo-text {
+      font-size: 1.2rem; font-weight: 700;
+      letter-spacing: -0.03em; color: var(--text);
+    }
+    .logo-text span { color: var(--text-secondary); font-weight: 400; }
+
+    /* Heading */
+    .headline {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .subhead {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
+
+    /* Countdown label */
+    .countdown-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 1rem;
+    }
+
+    /* Countdown blocks — matches coming-soon.html */
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 3rem;
+    }
+    .cd-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1rem;
+      min-width: 80px;
+      transition: border-color 0.3s;
+    }
+    .cd-block:hover { border-color: rgba(26,128,73,0.2); }
+    .cd-num {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-unit {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* Divider */
+    .divider {
+      width: 40px; height: 1px;
+      background: var(--border);
+      margin: 0 auto 2rem;
+    }
+
+    /* Status */
+    .status-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #febc2e;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+    }
+    .status-text {
+      font-size: 0.85rem; color: var(--text-secondary); font-weight: 500;
+    }
+
+    .eta {
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 480px) {
+      .cd-block { min-width: 65px; padding: 1rem 0.7rem; }
+      .cd-num { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="main">
+    <!-- Logo — same as coming-soon -->
+    <div class="logo">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" rx="8" fill="#0e100f"/>
+        <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" stroke="rgba(255,255,255,0.06)"/>
+        <path d="M10 13L17.5 20.5L10 28" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="19" y1="28" x2="30" y2="28" stroke="#1A8049" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="logo-text">MC Dev <span>Store</span></div>
+    </div>
+
+    <h1 class="headline">We'll be<br>right back.</h1>
+    <p class="subhead" id="maint-msg">We're performing scheduled maintenance to improve your experience. This won't take long.</p>
+
+    <!-- Countdown -->
+    <div class="countdown-label" id="cd-label">BACK ONLINE IN</div>
+    <div class="countdown" id="countdown">
+      <div class="cd-block">
+        <div class="cd-num" id="cd-days">0</div>
+        <div class="cd-unit">Days</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-hours">0</div>
+        <div class="cd-unit">Hours</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-mins">0</div>
+        <div class="cd-unit">Minutes</div>
+      </div>
+      <div class="cd-block">
+        <div class="cd-num" id="cd-secs">0</div>
+        <div class="cd-unit">Seconds</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="status-row">
+      <div class="status-dot"></div>
+      <div class="status-text">Maintenance in progress</div>
+    </div>
+
+    <div class="eta" id="eta-text"></div>
+  </div>
+
+  <!-- Firebase (Firestore only — lightweight) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey: 'AIzaSyAr02CI4xCxf9TKoYStQhKn9LbeqrfmK-8',
+      authDomain: 'mc-dev-6f0f2.firebaseapp.com',
+      projectId: 'mc-dev-6f0f2',
+      storageBucket: 'mc-dev-6f0f2.firebasestorage.app',
+      messagingSenderId: '447193776468',
+      appId: '1:447193776468:web:5edae07059a77279ffc8c1'
+    });
+
+    var db = firebase.firestore();
+
+    db.collection('site_config').doc('global').get().then(function (doc) {
+      if (!doc.exists) return;
+      var config = doc.data();
+
+      // If maintenance is OFF, redirect back
+      if (!config.maintenanceMode) {
+        window.location.href = '/home';
+        return;
+      }
+
+      // Custom message
+      if (config.maintenanceMessage) {
+        document.getElementById('maint-msg').textContent = config.maintenanceMessage;
+      }
+
+      // Countdown
+      var endTime = config.maintenanceEndTime;
+      if (endTime) {
+        var endDate = endTime.toDate ? endTime.toDate() : new Date(endTime);
+
+        function updateCountdown() {
+          var diff = endDate - new Date();
+
+          if (diff <= 0) {
+            document.getElementById('eta-text').textContent = 'Maintenance complete — redirecting...';
+            setTimeout(function () { window.location.href = '/home'; }, 2000);
+            return;
+          }
+
+          var d = Math.floor(diff / 86400000);
+          var h = Math.floor((diff % 86400000) / 3600000);
+          var m = Math.floor((diff % 3600000) / 60000);
+          var s = Math.floor((diff % 60000) / 1000);
+
+          document.getElementById('cd-days').textContent = d;
+          document.getElementById('cd-hours').textContent = h;
+          document.getElementById('cd-mins').textContent = m;
+          document.getElementById('cd-secs').textContent = s;
+
+          document.getElementById('eta-text').textContent =
+            'Estimated return: ' + endDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+      } else {
+        // No end time set — hide countdown
+        document.getElementById('countdown').classList.add('hidden');
+        document.getElementById('cd-label').classList.add('hidden');
+      }
+    }).catch(function () { });
+  </script>
+</body>
+</html>

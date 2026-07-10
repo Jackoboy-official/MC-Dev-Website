@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MC Dev — Account Banned</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #070808; --surface: #0e100f; --border: rgba(255,255,255,0.06);
+      --red: #dc2626; --red-soft: rgba(220,38,38,0.08);
+      --text: #f0f2f0; --text-secondary: #8a9a8a; --text-dim: #505850;
+      --sans: 'Inter', -apple-system, sans-serif; --radius: 12px;
+    }
+    html { height: 100%; }
+    body {
+      min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: var(--sans); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2rem;
+      -webkit-font-smoothing: antialiased;
+    }
+    .main { max-width: 480px; text-align: center; }
+    .icon {
+      width: 64px; height: 64px; margin: 0 auto 2rem;
+      background: var(--red-soft); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon svg { width: 28px; height: 28px; stroke: var(--red); }
+    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .subtext { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 2rem; }
+    .reason-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.2rem 1.5rem; text-align: left;
+      margin-bottom: 2rem;
+    }
+    .reason-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem; }
+    .reason-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+    .contact-link {
+      color: var(--text-dim); font-size: 0.85rem; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .contact-link:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="main">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+    </div>
+    <h1>Account Banned</h1>
+    <p class="subtext">Your account has been permanently banned from MC Dev for violating our terms of service.</p>
+    <div class="reason-box" id="reason-box" style="display:none;">
+      <div class="reason-label">Reason</div>
+      <div class="reason-text" id="ban-reason"></div>
+    </div>
+    <a href="/appeal" class="contact-link">Think this is a mistake? Submit an appeal →</a>
+  </div>
+  <script>
+    var reason = sessionStorage.getItem('mcdev_ban_reason');
+    if (reason) {
+      document.getElementById('ban-reason').textContent = reason;
+      document.getElementById('reason-box').style.display = '';
+    }
+  </script>
+</body>
+</html>

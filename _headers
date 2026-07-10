@@ -1,0 +1,56 @@
+# Block indexing of pages.dev preview domain
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# ============================================================
+# Global security headers
+# ============================================================
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-XSS-Protection: 0
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  # CSP — deployed as Report-Only first to catch breakage before enforcing.
+  # When ready to enforce, rename to Content-Security-Policy (remove -Report-Only)
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com https://www.google.com https://recaptcha.net https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.google.com https://recaptcha.net https://firebasestorage.googleapis.com; img-src 'self' data: blob: https:; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# ============================================================
+# Cache static assets aggressively
+# ============================================================
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.png
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpg
+  Cache-Control: public, max-age=31536000, immutable
+/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML — short cache, always revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Sitemap & robots
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+  Content-Type: application/xml
+/robots.txt
+  Cache-Control: public, max-age=3600
+  Content-Type: text/plain
+
+# Early Hints preload
+/*
+  Link: </css/styles.css>; rel=preload; as=style
+  Link: </css/nav.css>; rel=preload; as=style
+  Link: <https://fonts.googleapis.com>; rel=preconnect
+  Link: <https://fonts.gstatic.com>; rel=preconnect; crossorigin

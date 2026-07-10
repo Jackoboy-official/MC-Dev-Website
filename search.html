@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Minecraft Plugins & Developers | MC Dev</title>
+  <meta name="description" content="Search thousands of Minecraft plugins, mods, services, and verified developers. Filter by platform, version, price, and more on MC Dev.">
+  <link rel="canonical" href="https://mcdev.store/search">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Search Plugins & Developers | MC Dev Marketplace">
+  <meta property="og:description" content="Find the perfect Minecraft plugin, mod, or developer. Filter by platform, version, and price.">
+  <meta property="og:url" content="https://mcdev.store/search">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Search Minecraft Plugins & Developers | MC Dev">
+  <meta name="twitter:description" content="Find Minecraft plugins, mods, and hire developers. Filter by Paper, Spigot, Folia, Velocity & more.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/search.css">
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== SEARCH HERO ===== -->
+  <section class="search-hero" id="search-hero">
+    <div class="container">
+      <h1 class="search-title">Find your next plugin</h1>
+      <p class="search-subtitle">Search thousands of plugins, mods, services & creators</p>
+      <div class="search-bar search-bar-page" id="search-bar-main">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search plugins, mods, services, creators..."  id="search-input" autocomplete="off">
+        <kbd class="search-kbd">⏎</kbd>
+      </div>
+      <!-- Quick suggestion chips -->
+      <div class="search-suggestions" id="search-suggestions">
+        <span class="suggestion-chip" data-query="economy">Economy</span>
+        <span class="suggestion-chip" data-query="pvp">PvP</span>
+        <span class="suggestion-chip" data-query="minigames">Minigames</span>
+        <span class="suggestion-chip" data-query="chat">Chat</span>
+        <span class="suggestion-chip" data-query="world management">World</span>
+        <span class="suggestion-chip" data-query="anticheat">Anticheat</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TRENDING STRIP ===== -->
+  <section class="trending-section" id="trending-section">
+    <div class="container">
+      <div class="trending-header">
+        <h2 class="trending-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Trending Now
+        </h2>
+      </div>
+      <div class="trending-track-wrapper">
+        <div class="trending-track" id="trending-track">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESULTS ===== -->
+  <main class="search-page">
+    <div class="container">
+
+      <!-- Filter chips bar -->
+      <div class="filter-chips-bar" id="filter-chips-bar">
+        <div class="chip-group" data-group="type">
+          <button class="filter-chip active" data-filter="type" data-value="plugins">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Plugins
+          </button>
+          <button class="filter-chip" data-filter="type" data-value="services">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Services
+          </button>
+          <button class="filter-chip" data-filter="type" data-value="creators">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Creators
+          </button>
+        </div>
+
+        <span class="chip-divider"></span>
+
+        <div class="chip-group" data-group="price">
+          <button class="filter-chip" data-filter="price" data-value="free">Free</button>
+          <button class="filter-chip" data-filter="price" data-value="under10">Under $10</button>
+          <button class="filter-chip" data-filter="price" data-value="10to25">$10 – $25</button>
+          <button class="filter-chip" data-filter="price" data-value="25plus">$25+</button>
+        </div>
+
+        <span class="chip-divider"></span>
+
+        <div class="chip-group" data-group="platform">
+          <button class="filter-chip" data-filter="platform" data-value="paper">Paper</button>
+          <button class="filter-chip" data-filter="platform" data-value="spigot">Spigot</button>
+          <button class="filter-chip" data-filter="platform" data-value="folia">Folia</button>
+          <button class="filter-chip" data-filter="platform" data-value="velocity">Velocity</button>
+          <button class="filter-chip" data-filter="platform" data-value="fabric">Fabric</button>
+        </div>
+
+        <span class="chip-divider"></span>
+
+        <div class="chip-group" data-group="extra">
+          <button class="filter-chip" data-filter="version" data-value="1.21+">1.21+</button>
+          <button class="filter-chip" data-filter="version" data-value="1.20.x">1.20.x</button>
+          <button class="filter-chip" data-filter="trust" data-value="verified">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            Verified
+          </button>
+          <button class="filter-chip" data-filter="trust" data-value="scanned">Scanned</button>
+        </div>
+      </div>
+
+      <!-- Active filter tags -->
+      <div class="active-filters" id="active-filters" style="display:none;">
+        <!-- Dynamically populated -->
+      </div>
+
+      <!-- Toolbar -->
+      <div class="search-toolbar" id="search-toolbar" style="display:none;">
+        <div class="st-left">
+          <span class="result-count" id="result-count"></span>
+        </div>
+        <div class="st-right">
+          <div class="view-toggle" id="view-toggle">
+            <button class="vt-btn active" data-view="grid" title="Grid view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+            <button class="vt-btn" data-view="list" title="List view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="sort-select">
+            <select id="sort-by">
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest</option>
+              <option value="popular">Most popular</option>
+              <option value="price-low">Price: low → high</option>
+              <option value="price-high">Price: high → low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-area">
+        <div class="results-grid" id="results-grid">
+          <div class="search-empty-state" id="search-empty-state">
+            <div class="ses-icon">
+              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <p class="ses-text">Search for plugins, mods, services & creators</p>
+            <p class="ses-hint">or click a suggestion above to get started</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="/js/mcdev-core.js"></script>
+<script src="/js/mcdev-nav.js"></script>
+<script src="/js/mcdev-ui.js"></script>
+<script src="/js/mcdev-chat.js"></script>
+<script src="/js/mcdev-footer.js"></script>
+<script src="/js/pages/browse.js"></script>
+</body>
+</html>

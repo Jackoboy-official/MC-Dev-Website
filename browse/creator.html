@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft Developer — MC Dev</title>
+  <meta name="description" content="Browse plugins and services from Minecraft developers on MC Dev. Hire verified creators with escrow-protected custom work.">
+  <link rel="canonical" href="https://mcdev.store/creator">
+  <meta name="theme-color" content="#101010">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Minecraft Developer — MC Dev">
+  <meta property="og:description" content="Browse plugins and services from Minecraft developers on MC Dev. Hire verified creators with escrow-protected custom work.">
+  <meta property="og:url" content="https://mcdev.store/creator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Minecraft Developer — MC Dev">
+  <meta name="twitter:description" content="Browse plugins and services from Minecraft developers on MC Dev. Hire verified creators with escrow-protected custom work.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css?v=2">
+  <link rel="stylesheet" href="/css/nav.css?v=2">
+  <link rel="stylesheet" href="/css/creator.css?v=2">
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+<!-- ===== MOBILE MENU ===== -->
+
+  <!-- ===== CREATOR HEADER ===== -->
+  <section class="creator-header">
+    <a href="javascript:history.back()" class="creator-back-arrow" title="Go back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </a>
+    <div class="creator-banner"></div>
+    <div class="container">
+      <div class="creator-profile">
+        <div class="cp-avatar" style="background: var(--grove-500);"></div>
+        <div class="cp-info">
+          <div class="cp-name-row">
+            <h1></h1>
+            <span class="tier-tag expert">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              Expert
+            </span>
+          </div>
+
+          <!-- Inline stats like a social profile -->
+          <div class="cp-stats-inline">
+            <span><strong>0</strong> products</span>
+            <span><strong>0</strong> downloads</span>
+            <span><strong>0</strong> followers</span>
+            <span><strong>—</strong> avg rating</span>
+          </div>
+
+          <p class="cp-bio"></p>
+          <div class="cp-meta">
+            <span>Joined —</span>
+          </div>
+        </div>
+        <div class="cp-actions">
+          <button class="btn btn-primary btn-sm" id="follow-btn" onclick="this.classList.toggle('following'); this.textContent = this.classList.contains('following') ? 'Following' : 'Follow';" type="button">Follow</button>
+          <a href="#" class="btn btn-outline btn-sm" onclick="event.preventDefault(); if(window.openChatWith) openChatWith('', '#1A8049');">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Message
+          </a>
+          <a href="#" class="btn btn-outline btn-sm" id="book-btn" style="display:none">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book
+          </a>
+          <a href="#" class="btn btn-outline btn-sm" id="quote-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Quote
+          </a>
+
+          <div class="share-wrapper" style="position:relative;display:inline-block;">
+            <button class="btn btn-outline btn-sm cp-share-btn" aria-label="Share" type="button" onclick="document.getElementById('share-dropdown').classList.toggle('show');event.stopPropagation();">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </button>
+            <div id="share-dropdown" class="share-dropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:6px 0;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:100;">
+              <button onclick="navigator.clipboard.writeText(window.location.href).then(()=>{this.textContent='Copied!';setTimeout(()=>{this.textContent='Copy link';document.getElementById('share-dropdown').classList.remove('show');},1500);});" style="display:block;width:100%;padding:10px 16px;background:none;border:none;color:var(--text-1);font:inherit;font-size:.875rem;text-align:left;cursor:pointer;" onmouseover="this.style.background='var(--bg-3)'" onmouseout="this.style.background='none'">Copy link</button>
+              <button onclick="window.open('https://x.com/intent/tweet?url='+encodeURIComponent(window.location.href)+'&text=Check+out+this+creator+on+MC+Dev','_blank');document.getElementById('share-dropdown').classList.remove('show');" style="display:block;width:100%;padding:10px 16px;background:none;border:none;color:var(--text-1);font:inherit;font-size:.875rem;text-align:left;cursor:pointer;" onmouseover="this.style.background='var(--bg-3)'" onmouseout="this.style.background='none'">Share to X</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TABS ===== -->
+  <div class="tab-bar">
+    <div class="container">
+      <div class="tabs">
+        <button class="tab active" data-tab="products">Products</button>
+        <button class="tab" data-tab="services">Services</button>
+        <button class="tab" data-tab="about">About</button>
+        <button class="tab" data-tab="reviews">Reviews</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB CONTENT ===== -->
+  <main class="creator-content">
+    <div class="container">
+
+      <!-- ── Products panel ── -->
+      <div class="tab-panel active" id="panel-products">
+        <div class="panel-toolbar">
+          <span class="panel-count">0 products</span>
+        </div>
+
+        <div class="store-grid" style="display:flex;flex-direction:column;align-items:center;padding:3rem 1rem;text-align:center;color:var(--text-3);">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:1rem;opacity:.5;">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <p style="margin:0 0 .25rem;font-size:.95rem;">No products yet.</p>
+          <p style="margin:0;font-size:.85rem;opacity:.7;">This creator hasn't published any products.</p>
+          <a href="/home" style="margin-top:1rem;color:var(--grove-400);font-size:.875rem;">Browse the marketplace →</a>
+        </div>
+      </div>
+
+      <!-- ── Services panel ── -->
+      <div class="tab-panel" id="panel-services">
+        <div class="panel-toolbar">
+          <span class="panel-count">0 services</span>
+        </div>
+
+        <div class="service-list" style="display:flex;flex-direction:column;align-items:center;padding:3rem 1rem;text-align:center;color:var(--text-3);">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:1rem;opacity:.5;">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <p style="margin:0 0 .25rem;font-size:.95rem;">No services offered yet.</p>
+          <p style="margin:0;font-size:.85rem;opacity:.7;">This creator hasn't listed any services.</p>
+        </div>
+      </div>
+
+      <!-- ── About panel ── -->
+      <div class="tab-panel" id="panel-about">
+
+        <!-- Availability badge -->
+        <div id="about-availability" style="display:none;margin-bottom:20px">
+          <span id="avail-badge" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:0.78rem;font-weight:600"></span>
+        </div>
+
+        <!-- Skills / Specializations -->
+        <div id="about-skills" style="display:none;margin-bottom:24px">
+          <h3 style="font-family:var(--display);font-size:0.9rem;font-weight:700;margin-bottom:10px">Specializations</h3>
+          <div id="skills-tags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+
+        <!-- Extended Bio -->
+        <div id="about-bio" style="display:none;margin-bottom:24px">
+          <h3 style="font-family:var(--display);font-size:0.9rem;font-weight:700;margin-bottom:10px">About</h3>
+          <div id="bio-text" style="font-size:0.88rem;color:var(--text-2);line-height:1.7;white-space:pre-wrap"></div>
+        </div>
+
+        <!-- Video Showcase -->
+        <div id="about-video" style="display:none;margin-bottom:24px">
+          <h3 style="font-family:var(--display);font-size:0.9rem;font-weight:700;margin-bottom:10px">Showcase</h3>
+          <div id="video-embed" style="position:relative;padding-bottom:56.25%;height:0;border-radius:12px;overflow:hidden;background:var(--bg-card);border:1px solid var(--border)"></div>
+        </div>
+
+        <!-- Portfolio Gallery -->
+        <div id="about-portfolio" style="display:none;margin-bottom:24px">
+          <h3 style="font-family:var(--display);font-size:0.9rem;font-weight:700;margin-bottom:10px">Portfolio</h3>
+          <div id="portfolio-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px"></div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="about-empty" style="text-align:center;padding:3rem 1rem;color:var(--text-3)">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" style="margin-bottom:1rem;opacity:.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <p style="margin:0;font-size:.85rem;opacity:.7">This creator hasn't added their bio or portfolio yet.</p>
+        </div>
+      </div>
+
+      <!-- ── Reviews panel ── -->
+      <div class="tab-panel" id="panel-reviews">
+        <div class="panel-toolbar">
+          <span class="panel-count">0 reviews</span>
+        </div>
+
+        <div class="review-list" style="display:flex;flex-direction:column;align-items:center;padding:3rem 1rem;text-align:center;color:var(--text-3);">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:1rem;opacity:.5;">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <p style="margin:0 0 .25rem;font-size:.95rem;">No reviews yet.</p>
+          <p style="margin:0;font-size:.85rem;opacity:.7;">Reviews will appear here once buyers leave feedback.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+  <style>
+    .share-dropdown.show { display: block !important; }
+    #follow-btn.following { background: var(--bg-3); color: var(--text-2); border: 1px solid var(--border); }
+  </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="/js/mcdev-core.js?v=2"></script>
+<script src="/js/mcdev-nav.js?v=2"></script>
+<script src="/js/mcdev-ui.js?v=2"></script>
+<script src="/js/mcdev-chat.js?v=2"></script>
+<script src="/js/mcdev-footer.js?v=2"></script>
+<script src="/js/pages/browse.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — SHIELD | MC Dev</title>
+  <meta name="description" content="MC Dev admin user management. View, search, and manage registered users.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <!-- ===== AUTH GATE (shown until admin role verified) ===== -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-gate-inner">
+      <div class="auth-gate-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2>SHIELD Admin</h2>
+      <p id="auth-gate-msg">Verifying credentials…</p>
+      <div class="auth-gate-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN LAYOUT ===== -->
+  <div class="admin-layout" id="admin-layout" style="display:none;">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">⚡ SHIELD</span>
+        <span class="sidebar-sub">Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="/admin" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+
+        <!-- Moderation -->
+        <a href="/admin/moderation" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Moderation
+          <span class="nav-badge" id="mod-count"></span>
+        </a>
+
+        <!-- Users -->
+        <a href="/admin/users" class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Users
+        </a>
+
+        <!-- Reports & DMCA -->
+        <a href="/admin/reports" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Reports &amp; DMCA
+          <span class="nav-badge" id="reports-count"></span>
+        </a>
+
+        <!-- Creators -->
+        <a href="/admin/creators" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Creators
+          <span class="nav-badge" id="creators-count"></span>
+        </a>
+
+        <!-- News CMS -->
+        <a href="/admin/news" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          News CMS
+        </a>
+
+        <!-- Support -->
+        <a href="/admin/support" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Support
+        </a>
+
+        <!-- Audit Log -->
+        <a href="/admin/audit" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Audit Log
+        </a>
+
+        <!-- Settings -->
+        <a href="/admin/settings" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="admin-avatar"></div>
+          <div>
+            <div class="sidebar-name" id="admin-name">Admin</div>
+            <div class="sidebar-role">Administrator</div>
+          </div>
+        </div>
+        <a href="/home" class="sidebar-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Site
+        </a>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="admin-main">
+
+      <!-- Top Bar -->
+      <div class="admin-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1>Users</h1>
+          <span class="badge badge-info" id="users-total-badge" style="display:none;">0</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-time" id="topbar-time"></span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+
+        <!-- ===== SEARCH & FILTER BAR ===== -->
+        <div class="filter-bar">
+          <div class="search-input-wrap" style="flex:1;max-width:380px;">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="user-search" placeholder="Search by name or email…">
+          </div>
+          <select id="filter-role">
+            <option value="all">All Users</option>
+            <option value="user">Users</option>
+            <option value="creator">Creators</option>
+            <option value="admin">Admins</option>
+            <option value="banned">Banned</option>
+            <option value="suspended">Suspended</option>
+          </select>
+          <select id="filter-sort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="name-az">Name A–Z</option>
+          </select>
+        </div>
+
+        <!-- ===== USER TABLE ===== -->
+        <div class="data-table-wrap">
+          <table class="data-table" id="users-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Risk</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state" style="padding:40px 24px;">
+                    <div class="spinner lg"></div>
+                    <p class="text-muted mt-4">Loading users…</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="data-table-footer" id="users-footer" style="display:none;">
+            <span class="text-muted" id="users-showing">Showing 0 users</span>
+            <div class="pagination">
+              <button id="btn-prev" disabled title="Previous page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="text-muted" id="page-indicator" style="padding:0 8px;font-family:var(--mono);font-size:0.72rem;">Page 1</span>
+              <button id="btn-next" title="Next page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.admin-content -->
+    </main>
+  </div><!-- /.admin-layout -->
+
+  <!-- ===== DETAIL PANEL (slide-in from right) ===== -->
+  <div class="detail-panel-overlay" id="detail-overlay"></div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-panel-header">
+      <span class="detail-panel-title">User Details</span>
+      <button class="modal-close" id="detail-close" aria-label="Close panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="detail-panel-body" id="detail-body">
+      <!-- Populated by JS -->
+    </div>
+    <div class="detail-panel-footer" id="detail-footer">
+      <!-- Action buttons populated by JS -->
+    </div>
+  </div>
+
+  <!-- ===== BAN MODAL ===== -->
+  <div class="modal-overlay" id="ban-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="ban-modal-title">Ban User</span>
+        <button class="modal-close" id="ban-modal-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Reason <span class="required">*</span></label>
+          <textarea class="form-textarea" id="ban-reason" rows="4" placeholder="Provide a reason for this action…"></textarea>
+        </div>
+        <div class="form-group" id="suspend-date-group" style="display:none;">
+          <label class="form-label">Suspend Until</label>
+          <input type="datetime-local" class="form-input" id="suspend-date">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost btn-sm" id="ban-cancel">Cancel</button>
+        <button class="btn-danger btn-sm" id="ban-confirm">Confirm Ban</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/admin-core.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Clock ──
+    function updateClock() {
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var timeStr = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+      var el = document.getElementById('topbar-time');
+      if (el) el.textContent = timeStr;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ── Sidebar toggle (mobile) ──
+    var toggleBtn = document.getElementById('sidebar-toggle');
+    var layout = document.getElementById('admin-layout');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        layout.classList.toggle('sidebar-open');
+      });
+    }
+
+    // ── State ──
+    var PAGE_SIZE = 25;
+    var currentPage = 1;
+    var allUsers = [];
+    var filteredUsers = [];
+    var lastDoc = null;
+    var pageHistory = [null]; // startAfter snapshots per page
+    var searchTimer = null;
+    var selectedUser = null;
+    var banActionType = 'ban'; // 'ban' or 'suspend'
+    var banTargetUid = null;
+
+    // ── DOM refs ──
+    var tbody = document.getElementById('users-tbody');
+    var footer = document.getElementById('users-footer');
+    var showingEl = document.getElementById('users-showing');
+    var pageIndicator = document.getElementById('page-indicator');
+    var btnPrev = document.getElementById('btn-prev');
+    var btnNext = document.getElementById('btn-next');
+    var searchInput = document.getElementById('user-search');
+    var filterRole = document.getElementById('filter-role');
+    var filterSort = document.getElementById('filter-sort');
+    var totalBadge = document.getElementById('users-total-badge');
+    var detailOverlay = document.getElementById('detail-overlay');
+    var detailPanel = document.getElementById('detail-panel');
+    var detailBody = document.getElementById('detail-body');
+    var detailFooter = document.getElementById('detail-footer');
+    var detailClose = document.getElementById('detail-close');
+    var banModal = document.getElementById('ban-modal');
+    var banModalTitle = document.getElementById('ban-modal-title');
+    var banReason = document.getElementById('ban-reason');
+    var suspendDateGroup = document.getElementById('suspend-date-group');
+    var suspendDate = document.getElementById('suspend-date');
+    var banConfirm = document.getElementById('ban-confirm');
+    var banCancel = document.getElementById('ban-cancel');
+    var banModalClose = document.getElementById('ban-modal-close');
+
+    // ── Helpers ──
+    function esc(str) {
+      return MCAdmin.escapeHTML(str);
+    }
+
+    function getRiskClass(score) {
+      if (score >= 60) return 'text-red';
+      if (score >= 30) return 'text-orange';
+      return 'text-green';
+    }
+
+    function getRiskLevel(score) {
+      if (score >= 75) return 'critical';
+      if (score >= 60) return 'high';
+      if (score >= 30) return 'medium';
+      return 'low';
+    }
+
+    function getUserStatus(user) {
+      if (user.banned) return 'banned';
+      if (user.suspended) return 'suspended';
+      return 'active';
+    }
+
+    function getUserRole(user) {
+      if (user.role === 'admin') return 'admin';
+      if (user.role === 'moderator') return 'moderator';
+      if (user.isCreator) return 'creator';
+      return 'user';
+    }
+
+    function roleBadgeClass(role) {
+      switch (role) {
+        case 'admin':     return 'badge-critical';
+        case 'moderator': return 'badge-purple';
+        case 'creator':   return 'badge-success';
+        default:          return '';
+      }
+    }
+
+    function formatJoinDate(ts) {
+      if (!ts) return '—';
+      var d;
+      if (ts.toDate && typeof ts.toDate === 'function') {
+        d = ts.toDate();
+      } else if (ts instanceof Date) {
+        d = ts;
+      } else if (typeof ts === 'number') {
+        d = new Date(ts > 1e12 ? ts : ts * 1000);
+      } else if (typeof ts === 'string') {
+        d = new Date(ts);
+      } else {
+        return '—';
+      }
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function avatarHTML(user, size) {
+      size = size || 40;
+      var name = user.name || user.displayName || user.email || '?';
+      var initial = name.charAt(0).toUpperCase();
+      if (user.photoURL || user.avatarURL) {
+        return '<div class="user-row-avatar" style="width:' + size + 'px;height:' + size + 'px;">' +
+                 '<img src="' + esc(user.photoURL || user.avatarURL) + '" alt="" loading="lazy">' +
+               '</div>';
+      }
+      return '<div class="user-row-avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.38) + 'px;">' +
+               esc(initial) +
+             '</div>';
+    }
+
+    // ── Render Table ──
+    function renderTable(users) {
+      if (!users || !users.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="6">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>' +
+              '<div class="empty-state-title">No users found</div>' +
+              '<div class="empty-state-desc">Try adjusting your search or filter criteria.</div>' +
+            '</div>' +
+          '</td></tr>';
+        footer.style.display = 'none';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < users.length; i++) {
+        var u = users[i];
+        var name = u.name || u.displayName || '(no name)';
+        var email = u.email || '(no email)';
+        var role = getUserRole(u);
+        var status = getUserStatus(u);
+        var risk = typeof u.riskScore === 'number' ? u.riskScore : 0;
+
+        html += '<tr data-uid="' + esc(u.id) + '" class="user-table-row">';
+
+        // Avatar + Name + Email
+        html += '<td>' +
+          '<div class="user-row">' +
+            avatarHTML(u, 36) +
+            '<div class="user-row-info">' +
+              '<span class="user-row-name">' + esc(name) + '</span>' +
+              '<span class="user-row-email">' + esc(email) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</td>';
+
+        // Role
+        html += '<td><span class="badge ' + roleBadgeClass(role) + '">' + esc(role) + '</span></td>';
+
+        // Status
+        html += '<td><span class="status-label"><span class="status-dot ' + status + '"></span>' + esc(status) + '</span></td>';
+
+        // Joined
+        html += '<td style="white-space:nowrap;font-size:0.75rem;">' + formatJoinDate(u.createdAt) + '</td>';
+
+        // Risk
+        html += '<td><span class="text-mono ' + getRiskClass(risk) + '" style="font-weight:700;font-size:0.78rem;">' + risk + '</span></td>';
+
+        // Actions
+        html += '<td>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button class="btn-ghost btn-xs btn-view" data-uid="' + esc(u.id) + '">View</button>';
+
+        if (status === 'banned' || status === 'suspended') {
+          html += '<button class="btn-primary btn-xs btn-unban" data-uid="' + esc(u.id) + '" style="background:var(--admin-grove-600);">Unban</button>';
+        } else {
+          html += '<button class="btn-danger btn-xs btn-ban" data-uid="' + esc(u.id) + '">Ban</button>';
+        }
+
+        html += '</div></td>';
+        html += '</tr>';
+      }
+
+      tbody.innerHTML = html;
+      footer.style.display = 'flex';
+      showingEl.textContent = 'Showing ' + users.length + ' user' + (users.length !== 1 ? 's' : '');
+      pageIndicator.textContent = 'Page ' + currentPage;
+
+      // Wire row click handlers
+      var viewBtns = tbody.querySelectorAll('.btn-view');
+      for (var v = 0; v < viewBtns.length; v++) {
+        viewBtns[v].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openDetail(this.getAttribute('data-uid'));
+        });
+      }
+
+      var banBtns = tbody.querySelectorAll('.btn-ban');
+      for (var b = 0; b < banBtns.length; b++) {
+        banBtns[b].addEventListener('click', function (e) {
+          e.stopPropagation();
+          openBanModal(this.getAttribute('data-uid'), 'ban');
+        });
+      }
+
+      var unbanBtns = tbody.querySelectorAll('.btn-unban');
+      for (var ub = 0; ub < unbanBtns.length; ub++) {
+        unbanBtns[ub].addEventListener('click', function (e) {
+          e.stopPropagation();
+          doUnban(this.getAttribute('data-uid'));
+        });
+      }
+
+      // Click row to open detail
+      var rows = tbody.querySelectorAll('.user-table-row');
+      for (var r = 0; r < rows.length; r++) {
+        rows[r].addEventListener('click', function () {
+          openDetail(this.getAttribute('data-uid'));
+        });
+        rows[r].style.cursor = 'pointer';
+      }
+    }
+
+    // ── Load users ──
+    function loadUsers(startAfterDoc) {
+      MCAdmin.users.getAll(PAGE_SIZE, startAfterDoc).then(function (result) {
+        allUsers = result.users;
+        lastDoc = result.lastDoc;
+        applyFilters();
+
+        // Update total count badge
+        firebase.firestore().collection('users').get().then(function (snap) {
+          totalBadge.textContent = snap.size.toLocaleString();
+          totalBadge.style.display = 'inline-flex';
+        }).catch(function () {});
+      }).catch(function (err) {
+        tbody.innerHTML =
+          '<tr><td colspan="6">' +
+            '<div class="empty-state" style="padding:40px 24px;">' +
+              '<div class="empty-state-icon" style="background:rgba(239,68,68,0.1);color:var(--admin-red);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>' +
+              '<div class="empty-state-title">Failed to load users</div>' +
+              '<div class="empty-state-desc">' + esc(err.message || 'Unknown error') + '</div>' +
+            '</div>' +
+          '</td></tr>';
+        console.error('[Users] Load failed:', err);
+      });
+    }
+
+    // ── Filter / Sort ──
+    function applyFilters() {
+      var roleFilter = filterRole.value;
+      var sortVal = filterSort.value;
+
+      filteredUsers = allUsers.filter(function (u) {
+        if (roleFilter === 'all') return true;
+        if (roleFilter === 'banned') return !!u.banned;
+        if (roleFilter === 'suspended') return !!u.suspended;
+        if (roleFilter === 'admin') return u.role === 'admin';
+        if (roleFilter === 'creator') return !!u.isCreator;
+        if (roleFilter === 'user') return !u.isCreator && u.role !== 'admin' && u.role !== 'moderator';
+        return true;
+      });
+
+      // Sort
+      filteredUsers.sort(function (a, b) {
+        if (sortVal === 'name-az') {
+          var na = (a.name || a.displayName || '').toLowerCase();
+          var nb = (b.name || b.displayName || '').toLowerCase();
+          return na < nb ? -1 : na > nb ? 1 : 0;
+        }
+        if (sortVal === 'oldest') {
+          var ta = a.createdAt ? (a.createdAt.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt).getTime()) : 0;
+          var tb = b.createdAt ? (b.createdAt.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt).getTime()) : 0;
+          return ta - tb;
+        }
+        // newest (default — already ordered by Firestore)
+        return 0;
+      });
+
+      renderTable(filteredUsers);
+    }
+
+    // ── Search ──
+    function doSearch(query) {
+      if (!query || !query.trim()) {
+        loadUsers(null);
+        currentPage = 1;
+        pageHistory = [null];
+        return;
+      }
+
+      MCAdmin.users.search(query).then(function (results) {
+        allUsers = results;
+        applyFilters();
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        showingEl.textContent = 'Search: ' + results.length + ' result' + (results.length !== 1 ? 's' : '');
+      }).catch(function (err) {
+        console.error('[Users] Search failed:', err);
+      });
+    }
+
+    // ── Pagination ──
+    btnPrev.addEventListener('click', function () {
+      if (currentPage <= 1) return;
+      currentPage--;
+      loadUsers(pageHistory[currentPage - 1] || null);
+    });
+
+    btnNext.addEventListener('click', function () {
+      if (!lastDoc) return;
+      pageHistory[currentPage] = lastDoc;
+      currentPage++;
+      loadUsers(lastDoc);
+    });
+
+    // ── Search debounce ──
+    searchInput.addEventListener('input', function () {
+      var q = searchInput.value;
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        doSearch(q);
+      }, 300);
+    });
+
+    // ── Filter / Sort change ──
+    filterRole.addEventListener('change', function () {
+      if (searchInput.value.trim()) {
+        doSearch(searchInput.value);
+      } else {
+        applyFilters();
+      }
+    });
+
+    filterSort.addEventListener('change', function () {
+      applyFilters();
+    });
+
+    // ── Detail Panel ──
+    function openDetail(uid) {
+      MCAdmin.users.getById(uid).then(function (user) {
+        if (!user) {
+          MCAdmin.toast('User not found', 'error');
+          return;
+        }
+        selectedUser = user;
+        renderDetail(user);
+        detailPanel.classList.add('open');
+        detailOverlay.classList.add('open');
+      }).catch(function (err) {
+        MCAdmin.toast('Failed to load user: ' + err.message, 'error');
+      });
+    }
+
+    function closeDetail() {
+      detailPanel.classList.remove('open');
+      detailOverlay.classList.remove('open');
+      selectedUser = null;
+    }
+
+    detailClose.addEventListener('click', closeDetail);
+    detailOverlay.addEventListener('click', closeDetail);
+
+    function renderDetail(user) {
+      var name = user.name || user.displayName || '(no name)';
+      var email = user.email || '(no email)';
+      var role = getUserRole(user);
+      var status = getUserStatus(user);
+      var risk = typeof user.riskScore === 'number' ? user.riskScore : 0;
+      var riskLevel = getRiskLevel(risk);
+      var productsCount = user.productsCount || 0;
+      var ordersCount = user.ordersCount || 0;
+      var reportsCount = user.reportsAgainst || 0;
+
+      var html = '';
+
+      // User header
+      html += '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px;">';
+      html += avatarHTML(user, 72);
+      html += '<h3 style="font-family:var(--display);font-size:1.1rem;font-weight:700;margin-top:14px;color:var(--admin-text-1);">' + esc(name) + '</h3>';
+      html += '<span style="font-size:0.78rem;color:var(--admin-text-3);">' + esc(email) + '</span>';
+      html += '<span class="admin-code" style="margin-top:6px;font-size:0.65rem;">' + esc(user.id) + '</span>';
+      html += '</div>';
+
+      // Info rows
+      html += '<div style="margin-bottom:20px;">';
+      html += '<div class="detail-row"><span class="detail-row-label">Joined</span><span class="detail-row-value">' + formatJoinDate(user.createdAt) + '</span></div>';
+      html += '<div class="detail-row"><span class="detail-row-label">Role</span><span class="detail-row-value"><span class="badge ' + roleBadgeClass(role) + '">' + esc(role) + '</span></span></div>';
+      html += '<div class="detail-row"><span class="detail-row-label">Status</span><span class="detail-row-value"><span class="status-label"><span class="status-dot ' + status + '"></span>' + esc(status) + '</span></span></div>';
+      html += '</div>';
+
+      // Risk meter
+      html += '<div style="margin-bottom:24px;">';
+      html += '<div class="risk-meter">';
+      html += '<div class="risk-meter-bar"><div class="risk-meter-fill ' + riskLevel + '" style="width:' + risk + '%;"></div></div>';
+      html += '<div class="risk-meter-labels">';
+      html += '<span class="risk-meter-score ' + riskLevel + '">' + risk + '/100</span>';
+      html += '<span class="risk-meter-label">Risk Score</span>';
+      html += '</div></div></div>';
+
+      // Stats cards
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;">';
+
+      html += '<div style="background:var(--admin-bg-3);border-radius:8px;padding:14px;text-align:center;">';
+      html += '<div style="font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--admin-text-1);">' + productsCount + '</div>';
+      html += '<div style="font-size:0.68rem;color:var(--admin-text-3);text-transform:uppercase;letter-spacing:0.04em;">Products</div>';
+      html += '</div>';
+
+      html += '<div style="background:var(--admin-bg-3);border-radius:8px;padding:14px;text-align:center;">';
+      html += '<div style="font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--admin-text-1);">' + ordersCount + '</div>';
+      html += '<div style="font-size:0.68rem;color:var(--admin-text-3);text-transform:uppercase;letter-spacing:0.04em;">Orders</div>';
+      html += '</div>';
+
+      html += '<div style="background:var(--admin-bg-3);border-radius:8px;padding:14px;text-align:center;">';
+      html += '<div style="font-family:var(--display);font-size:1.2rem;font-weight:700;color:' + (reportsCount > 0 ? 'var(--admin-red)' : 'var(--admin-text-1)') + ';">' + reportsCount + '</div>';
+      html += '<div style="font-size:0.68rem;color:var(--admin-text-3);text-transform:uppercase;letter-spacing:0.04em;">Reports</div>';
+      html += '</div>';
+
+      html += '</div>';
+
+      // Ban info if banned/suspended
+      if (user.banned) {
+        html += '<div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);border-radius:8px;padding:14px;margin-bottom:16px;">';
+        html += '<div style="font-size:0.75rem;font-weight:600;color:var(--admin-red);margin-bottom:6px;">⛔ Banned</div>';
+        if (user.banReason) html += '<div style="font-size:0.78rem;color:var(--admin-text-2);">' + esc(user.banReason) + '</div>';
+        html += '</div>';
+      }
+      if (user.suspended) {
+        html += '<div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.15);border-radius:8px;padding:14px;margin-bottom:16px;">';
+        html += '<div style="font-size:0.75rem;font-weight:600;color:var(--admin-yellow);margin-bottom:6px;">⚠ Suspended</div>';
+        if (user.suspendReason) html += '<div style="font-size:0.78rem;color:var(--admin-text-2);">' + esc(user.suspendReason) + '</div>';
+        if (user.suspendExpiresAt) html += '<div style="font-size:0.7rem;color:var(--admin-text-3);margin-top:4px;">Expires: ' + formatJoinDate(user.suspendExpiresAt) + '</div>';
+        html += '</div>';
+      }
+
+      detailBody.innerHTML = html;
+
+      // Footer actions
+      var footerHtml = '';
+
+      if (status === 'banned' || status === 'suspended') {
+        footerHtml += '<button class="btn-primary btn-sm" id="act-unban" style="background:var(--admin-grove-600);">Unban User</button>';
+      } else {
+        footerHtml += '<button class="btn-danger btn-sm" id="act-ban">Ban User</button>';
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-suspend" style="color:var(--admin-yellow);border-color:rgba(234,179,8,0.3);">Suspend</button>';
+      }
+
+      footerHtml += '<div style="flex:1;"></div>';
+
+      // Role toggles
+      if (!user.isCreator) {
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-promote-creator">Promote to Creator</button>';
+      } else {
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-demote-creator" style="color:var(--admin-orange);">Remove Creator</button>';
+      }
+
+      if (user.role !== 'moderator') {
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-set-mod">Set Moderator</button>';
+      }
+
+      if (user.role !== 'admin') {
+        footerHtml += '<button class="btn-ghost btn-sm" id="act-set-admin" style="color:var(--admin-red);">Set Admin</button>';
+      }
+
+      detailFooter.innerHTML = footerHtml;
+
+      // Wire action buttons
+      var actBan = document.getElementById('act-ban');
+      var actSuspend = document.getElementById('act-suspend');
+      var actUnban = document.getElementById('act-unban');
+      var actPromote = document.getElementById('act-promote-creator');
+      var actDemote = document.getElementById('act-demote-creator');
+      var actMod = document.getElementById('act-set-mod');
+      var actAdmin = document.getElementById('act-set-admin');
+
+      if (actBan) {
+        actBan.addEventListener('click', function () {
+          openBanModal(user.id, 'ban');
+        });
+      }
+      if (actSuspend) {
+        actSuspend.addEventListener('click', function () {
+          openBanModal(user.id, 'suspend');
+        });
+      }
+      if (actUnban) {
+        actUnban.addEventListener('click', function () {
+          doUnban(user.id);
+        });
+      }
+      if (actPromote) {
+        actPromote.addEventListener('click', function () {
+          MCAdmin.users.setCreator(user.id, true).then(function () {
+            MCAdmin.toast('User promoted to creator', 'success');
+            refreshAfterAction(user.id);
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+          });
+        });
+      }
+      if (actDemote) {
+        actDemote.addEventListener('click', function () {
+          MCAdmin.users.setCreator(user.id, false).then(function () {
+            MCAdmin.toast('Creator status removed', 'success');
+            refreshAfterAction(user.id);
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+          });
+        });
+      }
+      if (actMod) {
+        actMod.addEventListener('click', function () {
+          MCAdmin.users.setRole(user.id, 'moderator').then(function () {
+            MCAdmin.toast('User set as moderator', 'success');
+            refreshAfterAction(user.id);
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+          });
+        });
+      }
+      if (actAdmin) {
+        actAdmin.addEventListener('click', function () {
+          if (!confirm('Are you sure you want to grant ADMIN privileges to this user? This cannot be easily undone.')) return;
+          MCAdmin.users.setRole(user.id, 'admin').then(function () {
+            MCAdmin.toast('User set as admin', 'success');
+            refreshAfterAction(user.id);
+          }).catch(function (err) {
+            MCAdmin.toast('Failed: ' + err.message, 'error');
+          });
+        });
+      }
+    }
+
+    // ── Ban / Suspend Modal ──
+    function openBanModal(uid, type) {
+      banTargetUid = uid;
+      banActionType = type;
+      banReason.value = '';
+      suspendDate.value = '';
+
+      if (type === 'suspend') {
+        banModalTitle.textContent = 'Suspend User';
+        banConfirm.textContent = 'Confirm Suspend';
+        banConfirm.className = 'btn-ghost btn-sm';
+        banConfirm.style.cssText = 'background:var(--admin-yellow);color:#000;border:none;font-weight:600;';
+        suspendDateGroup.style.display = '';
+      } else {
+        banModalTitle.textContent = 'Ban User';
+        banConfirm.textContent = 'Confirm Ban';
+        banConfirm.className = 'btn-danger btn-sm';
+        banConfirm.style.cssText = '';
+        suspendDateGroup.style.display = 'none';
+      }
+
+      banModal.classList.add('open');
+    }
+
+    function closeBanModal() {
+      banModal.classList.remove('open');
+      banTargetUid = null;
+    }
+
+    banCancel.addEventListener('click', closeBanModal);
+    banModalClose.addEventListener('click', closeBanModal);
+    banModal.addEventListener('click', function (e) {
+      if (e.target === banModal) closeBanModal();
+    });
+
+    banConfirm.addEventListener('click', function () {
+      if (!banTargetUid) return;
+      var reason = banReason.value.trim();
+      if (!reason) {
+        MCAdmin.toast('Please provide a reason', 'warning');
+        return;
+      }
+
+      banConfirm.disabled = true;
+      banConfirm.textContent = 'Processing…';
+
+      if (banActionType === 'suspend') {
+        var expiry = suspendDate.value ? new Date(suspendDate.value) : null;
+        MCAdmin.users.suspend(banTargetUid, reason, expiry).then(function () {
+          MCAdmin.toast('User suspended', 'success');
+          closeBanModal();
+          refreshAfterAction(banTargetUid);
+        }).catch(function (err) {
+          MCAdmin.toast('Failed: ' + err.message, 'error');
+        }).then(function () {
+          banConfirm.disabled = false;
+          banConfirm.textContent = 'Confirm Suspend';
+        });
+      } else {
+        MCAdmin.users.ban(banTargetUid, reason).then(function () {
+          MCAdmin.toast('User banned', 'success');
+          closeBanModal();
+          refreshAfterAction(banTargetUid);
+        }).catch(function (err) {
+          MCAdmin.toast('Failed: ' + err.message, 'error');
+        }).then(function () {
+          banConfirm.disabled = false;
+          banConfirm.textContent = 'Confirm Ban';
+        });
+      }
+    });
+
+    // ── Unban ──
+    function doUnban(uid) {
+      if (!confirm('Unban this user and restore their access?')) return;
+      MCAdmin.users.unban(uid).then(function () {
+        MCAdmin.toast('User unbanned', 'success');
+        refreshAfterAction(uid);
+      }).catch(function (err) {
+        MCAdmin.toast('Failed: ' + err.message, 'error');
+      });
+    }
+
+    // ── Refresh after action ──
+    function refreshAfterAction(uid) {
+      // Refresh the detail panel if this user is open
+      if (selectedUser && selectedUser.id === uid) {
+        openDetail(uid);
+      }
+      // Reload table
+      if (searchInput.value.trim()) {
+        doSearch(searchInput.value);
+      } else {
+        loadUsers(pageHistory[currentPage - 1] || null);
+      }
+    }
+
+    // ── Update pagination buttons ──
+    function updatePagination() {
+      btnPrev.disabled = currentPage <= 1;
+      btnNext.disabled = !lastDoc || allUsers.length < PAGE_SIZE;
+    }
+
+    // Override renderTable to also update pagination
+    var _origRender = renderTable;
+    renderTable = function (users) {
+      _origRender(users);
+      updatePagination();
+    };
+
+    // ── Wait for MCAdmin (admin-core.js) ──
+    function boot() {
+      if (typeof MCAdmin === 'undefined') {
+        setTimeout(boot, 50);
+        return;
+      }
+
+      MCAdmin.init().then(function (admin) {
+        // Auth gate passed — show layout
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('admin-layout').style.display = '';
+
+        // Populate admin user info
+        if (admin && admin.displayName) {
+          document.getElementById('admin-name').textContent = admin.displayName;
+          var avatarEl = document.getElementById('admin-avatar');
+          if (admin.photoURL) {
+            avatarEl.style.backgroundImage = 'url(' + admin.photoURL + ')';
+          } else {
+            avatarEl.textContent = admin.displayName.charAt(0).toUpperCase();
+          }
+        }
+
+        // Load users
+        loadUsers(null);
+
+      }).catch(function (err) {
+        // Auth failed — show error
+        var msg = document.getElementById('auth-gate-msg');
+        var spinner = document.querySelector('.auth-gate-spinner');
+        if (spinner) spinner.style.display = 'none';
+        if (msg) {
+          msg.textContent = err.message || 'Access denied. Admin privileges required.';
+          msg.style.color = '#f87171';
+        }
+      });
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

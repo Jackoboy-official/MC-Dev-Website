@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell Minecraft Plugins — Become a Creator | MC Dev</title>
+  <meta name="description" content="Start selling Minecraft plugins, mods, and services on MC Dev. Zero platform fees, your own storefront, and verified trust badges. Apply now.">
+  <link rel="canonical" href="https://mcdev.store/become-creator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MC Dev">
+  <meta property="og:title" content="Become a Creator on MC Dev — Sell With Zero Fees">
+  <meta property="og:description" content="Join MC Dev and start selling plugins, mods, and services. Keep 100% of your revenue.">
+  <meta property="og:url" content="https://mcdev.store/become-creator">
+  <meta property="og:image" content="https://mcdev.store/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sell Minecraft Plugins — Join MC Dev Creators">
+  <meta name="twitter:description" content="Apply to become a creator. Zero fees, custom storefront, and verified trust badges.">
+  <meta name="twitter:image" content="https://mcdev.store/og-image.png">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <style>
+    .nav-avatar { cursor: pointer; display: flex; align-items: center; }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--grove-600); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; }
+
+    .bc-page { padding: 48px 0 80px; }
+
+    /* Hero */
+    .bc-hero { max-width: 640px; margin: 0 auto 48px; text-align: center; }
+    .bc-hero h1 {
+      font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px;
+    }
+    .bc-hero p {
+      font-size: 1rem; color: var(--text-2); line-height: 1.7;
+    }
+
+    /* Benefits grid */
+    .bc-benefits {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 48px;
+    }
+    .bc-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 28px 24px; transition: border-color 0.3s ease, transform 0.3s ease;
+    }
+    .bc-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .bc-icon {
+      width: 48px; height: 48px; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; margin-bottom: 16px;
+    }
+    .bc-icon svg { width: 22px; height: 22px; }
+    .bc-card h3 {
+      font-family: var(--display); font-size: 1.05rem; font-weight: 700;
+      margin-bottom: 8px; letter-spacing: -0.01em;
+    }
+    .bc-card p { font-size: 0.88rem; color: var(--text-2); line-height: 1.55; }
+
+    /* Requirements */
+    .bc-req { margin-bottom: 48px; }
+    .bc-req h2 {
+      font-family: var(--display); font-size: 1.15rem; font-weight: 700;
+      margin-bottom: 16px; letter-spacing: -0.01em;
+    }
+    .req-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 4px 24px;
+    }
+    .req-item {
+      display: flex; align-items: center; gap: 12px; padding: 14px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.88rem; color: var(--text-2);
+    }
+    .req-item:last-child { border-bottom: none; }
+    .req-check {
+      width: 20px; height: 20px; border-radius: 50%; background: rgba(26,128,73,0.12);
+      border: 1px solid rgba(26,128,73,0.2); display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0;
+    }
+    .req-check svg { width: 12px; height: 12px; color: var(--grove-400); }
+
+    /* Application form */
+    .bc-apply { max-width: 640px; margin: 0 auto; }
+    .bc-apply h2 {
+      font-family: var(--display); font-size: 1.15rem; font-weight: 700;
+      margin-bottom: 20px; text-align: center; letter-spacing: -0.01em;
+    }
+    .form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-field:last-child { margin-bottom: 0; }
+    .form-field label { font-size: 0.72rem; font-weight: 500; color: var(--text-3); }
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      background: transparent; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: var(--body); font-size: 0.85rem;
+      color: var(--text-1); outline: none; transition: border-color 0.2s ease; width: 100%;
+    }
+    .form-field input::placeholder,
+    .form-field textarea::placeholder { color: var(--text-3); opacity: 0.4; }
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus { border-color: var(--grove-500); }
+    .form-field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+    .form-field textarea.lg { min-height: 160px; }
+    .form-field select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238A8880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer;
+    }
+    .form-field select option { background: var(--bg-card); color: var(--text-1); }
+    .submit-wrap { margin-top: 24px; }
+
+    @media (max-width: 640px) {
+      .bc-benefits { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="bc-page">
+    <div class="container">
+
+      <!-- Hero -->
+      <div class="bc-hero">
+        <h1>Start selling on MC Dev</h1>
+        <p>Join hundreds of Minecraft developers who sell plugins, mods, and services on MC Dev -- with zero platform fees.</p>
+      </div>
+
+      <!-- Benefits -->
+      <div class="bc-benefits">
+        <div class="bc-card">
+          <div class="bc-icon" style="background: var(--grove-800);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--lime)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h3>Zero fees</h3>
+          <p>Keep 100% of every sale. No commissions, no hidden costs, no revenue sharing.</p>
+        </div>
+        <div class="bc-card">
+          <div class="bc-icon" style="background: var(--grove-700);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--grove-100)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Custom storefront</h3>
+          <p>Build your own branded page with your portfolio, reviews, and product listings.</p>
+        </div>
+        <div class="bc-card">
+          <div class="bc-icon" style="background: var(--grove-600);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <h3>Built-in analytics</h3>
+          <p>Track downloads, revenue, and customer engagement with real-time dashboards.</p>
+        </div>
+        <div class="bc-card">
+          <div class="bc-icon" style="background: var(--grove-500);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3>Instant payouts</h3>
+          <p>Get paid instantly via PayPal, bank transfer, or cryptocurrency. No waiting periods.</p>
+        </div>
+      </div>
+
+      <!-- Requirements -->
+      <div class="bc-req">
+        <h2>What you need to get started</h2>
+        <div class="req-card">
+          <div class="req-item">
+            <div class="req-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            A portfolio or previous work to showcase
+          </div>
+          <div class="req-item">
+            <div class="req-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            At least one plugin, mod, or service ready to publish
+          </div>
+          <div class="req-item">
+            <div class="req-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            A valid email address for verification
+          </div>
+          <div class="req-item">
+            <div class="req-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            Agreement to our creator terms of service
+          </div>
+        </div>
+      </div>
+
+      <!-- Application form -->
+      <div class="bc-apply">
+        <h2>Apply to become a creator</h2>
+        <form class="form-card">
+          <div class="form-field">
+            <label for="bc-name">Display name</label>
+            <input type="text" id="bc-name" placeholder="Your creator name">
+          </div>
+          <div class="form-field">
+            <label for="bc-exp">Developer experience</label>
+            <select id="bc-exp">
+              <option value="" disabled selected>Select your experience level</option>
+              <option>Less than 1 year</option>
+              <option>1 -- 2 years</option>
+              <option>3 -- 5 years</option>
+              <option>5+ years</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="bc-portfolio">Portfolio URL</label>
+            <input type="url" id="bc-portfolio" placeholder="https://github.com/...">
+          </div>
+          <div class="form-field">
+            <label for="bc-why">Why do you want to sell on MC Dev?</label>
+            <textarea id="bc-why" class="lg" placeholder="Tell us about your background, what you plan to sell, and why MC Dev is the right platform for you..."></textarea>
+          </div>
+
+          <div class="form-field" style="margin-top: 8px;">
+            <label style="font-size:0.78rem;font-weight:600;color:var(--text-2);margin-bottom:8px">Creator Agreement</label>
+            <label class="checkbox-item" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="agree-individual" required style="flex-shrink:0;margin-top:3px;width:16px;height:16px;accent-color:var(--grove-500);">
+              <span>I confirm this account represents an <strong>individual</strong>, not a company or outsourcing agency</span>
+            </label>
+            <label class="checkbox-item" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="agree-no-outsource" required style="flex-shrink:0;margin-top:3px;width:16px;height:16px;accent-color:var(--grove-500);">
+              <span>I will not outsource commissioned work to third parties without explicit client consent</span>
+            </label>
+            <label class="checkbox-item" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="agree-ip" required style="flex-shrink:0;margin-top:3px;width:16px;height:16px;accent-color:var(--grove-500);">
+              <span>I retain ownership of my code unless explicitly transferred via a license agreement</span>
+            </label>
+            <label class="checkbox-item" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="agree-direct" required style="flex-shrink:0;margin-top:3px;width:16px;height:16px;accent-color:var(--grove-500);">
+              <span>I will communicate directly with clients through MC Dev's messaging system</span>
+            </label>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary btn-lg btn-full">Submit application</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/static.js"></script>
+</body>
+</html>

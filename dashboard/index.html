@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — MC Dev</title>
+  <meta name="description" content="Manage your MC Dev account, view purchases, and update settings.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/nav.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+
+  <!-- ===== DASHBOARD ===== -->
+  <main class="dash-page">
+    <div class="container">
+      <div class="dash-layout">
+
+        <!-- LEFT: Sidebar nav -->
+        <aside class="dash-sidebar">
+          <div class="ds-profile">
+            <div class="ds-avatar">R</div>
+            <div class="ds-info">
+              <span class="ds-name"></span>
+              <span class="ds-email"></span>
+            </div>
+          </div>
+          <nav class="ds-nav">
+            <a href="#" class="ds-link active" data-tab="overview">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Overview
+            </a>
+            <a href="#" class="ds-link" data-tab="purchases">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Purchases
+            </a>
+            <a href="#" class="ds-link" data-tab="settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              Settings
+            </a>
+            <a href="/dashboard/library" class="ds-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Library
+            </a>
+            <a href="/dashboard/wishlist" class="ds-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              Wishlist
+            </a>
+            <div class="ds-sep"></div>
+            <a href="/auth/signin" class="ds-link ds-signout">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign out
+            </a>
+          </nav>
+        </aside>
+
+        <!-- RIGHT: Content panels -->
+        <div class="dash-content">
+
+          <!-- OVERVIEW TAB -->
+          <section class="dash-panel" id="panel-overview">
+            <h1>Overview</h1>
+
+            <!-- Stats -->
+            <div class="stats-row">
+              <div class="stat-card">
+                <span class="stat-label">Purchases</span>
+                <span class="stat-value">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total spent</span>
+                <span class="stat-value">$0.00</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Downloads</span>
+                <span class="stat-value">0</span>
+              </div>
+            </div>
+
+            <!-- Recent purchases -->
+            <div class="dash-section">
+              <div class="ds-head">
+                <h2>Recent purchases</h2>
+                <a href="#" class="ds-view-all" data-tab="purchases">View all</a>
+              </div>
+              <div class="purchase-list">
+              <div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:0.85rem;">
+                No purchases yet. <a href="/home" style="color:var(--grove-400);">Browse the marketplace</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+          <!-- PURCHASES TAB -->
+        <section class="dash-panel hidden" id="panel-purchases">
+          <h1>Purchases</h1>
+          <p class="panel-sub">All your past orders and downloads.</p>
+          <div class="purchase-list">
+            <div style="text-align:center;padding:60px 20px;color:var(--text-3);font-size:0.85rem;">
+              You haven't purchased anything yet. <a href="/home" style="color:var(--grove-400);">Start browsing</a>
+            </div>
+          </div>
+        </section>
+
+          <!-- SETTINGS TAB -->
+          <section class="dash-panel hidden" id="panel-settings">
+            <h1>Settings</h1>
+            <p class="panel-sub">Manage your account and preferences.</p>
+
+            <!-- Profile -->
+            <div class="settings-section">
+              <h2>Profile</h2>
+              <div class="settings-card">
+                <div class="sf-row">
+                  <div class="sf-field">
+                    <label for="sf-name">Display name</label>
+                    <input type="text" id="sf-name" value="">
+                  </div>
+                  <div class="sf-field">
+                    <label for="sf-email">Email</label>
+                    <input type="email" id="sf-email" value="">
+                  </div>
+                </div>
+                <div class="sf-actions">
+                  <button class="btn btn-primary btn-sm" type="button">Save changes</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="settings-section">
+              <h2>Password</h2>
+              <div class="settings-card">
+                <div class="sf-row">
+                  <div class="sf-field">
+                    <label for="sf-pass-current">Current password</label>
+                    <input type="password" id="sf-pass-current" placeholder="Enter current password">
+                  </div>
+                  <div class="sf-field">
+                    <label for="sf-pass-new">New password</label>
+                    <input type="password" id="sf-pass-new" placeholder="Enter new password">
+                  </div>
+                </div>
+                <div class="sf-actions">
+                  <button class="btn btn-primary btn-sm" type="button">Update password</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="settings-section">
+              <h2>Notifications</h2>
+              <div class="settings-card">
+                <label class="toggle-row">
+                  <div>
+                    <span class="tr-label">Product updates</span>
+                    <span class="tr-desc">Get notified when plugins you purchased release updates</span>
+                  </div>
+                  <div class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="toggle-track"></span>
+                  </div>
+                </label>
+                <label class="toggle-row">
+                  <div>
+                    <span class="tr-label">Marketing emails</span>
+                    <span class="tr-desc">Receive news, promotions, and product recommendations</span>
+                  </div>
+                  <div class="toggle">
+                    <input type="checkbox">
+                    <span class="toggle-track"></span>
+                  </div>
+                </label>
+                <label class="toggle-row">
+                  <div>
+                    <span class="tr-label">Order receipts</span>
+                    <span class="tr-desc">Email confirmation for every purchase</span>
+                  </div>
+                  <div class="toggle">
+                    <input type="checkbox" checked>
+                    <span class="toggle-track"></span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Danger zone -->
+            <div class="settings-section">
+              <h2 class="danger-heading">Danger zone</h2>
+              <div class="settings-card danger-card">
+                <div class="danger-row">
+                  <div>
+                    <span class="tr-label">Delete account</span>
+                    <span class="tr-desc">Permanently delete your account and all associated data. This cannot be undone.</span>
+                  </div>
+                  <button class="btn btn-danger btn-sm" type="button">Delete account</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/mcdev-nav.js"></script>
+  <script src="/js/mcdev-ui.js"></script>
+  <script src="/js/mcdev-chat.js"></script>
+  <script src="/js/mcdev-footer.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
+</body>
+</html>

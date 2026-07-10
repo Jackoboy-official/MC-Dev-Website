@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — SHIELD | MC Dev</title>
+  <meta name="description" content="MC Dev admin dashboard. Monitor platform health, moderate content, and manage users.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/logo-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/assets/logo-192.png">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+  <!-- ===== AUTH GATE (shown until admin role verified) ===== -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-gate-inner">
+      <div class="auth-gate-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2>SHIELD Admin</h2>
+      <p id="auth-gate-msg">Verifying credentials…</p>
+      <div class="auth-gate-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN LAYOUT ===== -->
+  <div class="admin-layout" id="admin-layout" style="display:none;">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo">⚡ SHIELD</span>
+        <span class="sidebar-sub">Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Dashboard -->
+        <a href="/admin" class="nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+
+        <!-- Moderation -->
+        <a href="/admin/moderation" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Moderation
+          <span class="nav-badge" id="mod-count"></span>
+        </a>
+
+        <!-- Users -->
+        <a href="/admin/users" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Users
+        </a>
+
+        <!-- Reports & DMCA -->
+        <a href="/admin/reports" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          Reports &amp; DMCA
+          <span class="nav-badge" id="reports-count"></span>
+        </a>
+
+        <!-- Creators -->
+        <a href="/admin/creators" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          Creators
+          <span class="nav-badge" id="creators-count"></span>
+        </a>
+
+        <!-- News CMS -->
+        <a href="/admin/news" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          News CMS
+        </a>
+
+        <!-- Support -->
+        <a href="/admin/support" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          Support
+        </a>
+
+        <!-- Audit Log -->
+        <a href="/admin/audit" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Audit Log
+        </a>
+
+        <!-- Settings -->
+        <a href="/admin/settings" class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="admin-avatar"></div>
+          <div>
+            <div class="sidebar-name" id="admin-name">Admin</div>
+            <div class="sidebar-role">Administrator</div>
+          </div>
+        </div>
+        <a href="/home" class="sidebar-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to Site
+        </a>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="admin-main">
+
+      <!-- Top Bar -->
+      <div class="admin-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1>Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="threat-level threat-low" id="threat-level">
+            <span class="threat-dot"></span>
+            LOW
+          </span>
+          <span class="topbar-time" id="topbar-time"></span>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+
+        <!-- ===== STATS GRID ===== -->
+        <div class="stat-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-users">—</div>
+              <div class="stat-label">Total Users</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-creators">—</div>
+              <div class="stat-label">Creators</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-products">—</div>
+              <div class="stat-label">Products</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-orange">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-orders">—</div>
+              <div class="stat-label">Orders</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PENDING ACTIONS ===== -->
+        <div class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Pending Actions
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card clickable" onclick="window.location='/admin/moderation'">
+            <div class="stat-info">
+              <div class="stat-value stat-value-warn" id="stat-pending-mod">—</div>
+              <div class="stat-label">Awaiting Review</div>
+            </div>
+            <svg class="stat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="stat-card clickable" onclick="window.location='/admin/reports'">
+            <div class="stat-info">
+              <div class="stat-value stat-value-warn" id="stat-pending-reports">—</div>
+              <div class="stat-label">Open Reports</div>
+            </div>
+            <svg class="stat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="stat-card clickable" onclick="window.location='/admin/reports'">
+            <div class="stat-info">
+              <div class="stat-value stat-value-warn" id="stat-pending-dmca">—</div>
+              <div class="stat-label">DMCA Requests</div>
+            </div>
+            <svg class="stat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="stat-card clickable" onclick="window.location='/admin/creators'">
+            <div class="stat-info">
+              <div class="stat-value stat-value-warn" id="stat-pending-apps">—</div>
+              <div class="stat-label">Creator Applications</div>
+            </div>
+            <svg class="stat-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+
+        <!-- ===== TWO-COLUMN FEEDS ===== -->
+        <div class="feed-grid">
+          <!-- Security Feed -->
+          <div class="card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Security Feed
+              </div>
+              <a href="/admin/audit" class="card-link">View all →</a>
+            </div>
+            <div class="alert-feed" id="security-feed">
+              <div class="empty-state">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <p>No security events</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <div class="section-title" style="margin:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Recent Activity
+              </div>
+              <a href="/admin/audit" class="card-link">View all →</a>
+            </div>
+            <div class="alert-feed" id="activity-feed">
+              <div class="empty-state">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <p>No recent activity</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.admin-content -->
+    </main>
+  </div><!-- /.admin-layout -->
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="/js/mcdev-core.js"></script>
+  <script src="/js/admin-core.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Clock ──
+    function updateClock() {
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var timeStr = h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+      var el = document.getElementById('topbar-time');
+      if (el) el.textContent = timeStr;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ── Sidebar toggle (mobile) ──
+    var toggleBtn = document.getElementById('sidebar-toggle');
+    var layout = document.getElementById('admin-layout');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        layout.classList.toggle('sidebar-open');
+      });
+    }
+
+    // ── Wait for MCAdmin (admin-core.js) ──
+    function boot() {
+      if (typeof MCAdmin === 'undefined') {
+        setTimeout(boot, 50);
+        return;
+      }
+
+      MCAdmin.init().then(function (admin) {
+        // Auth gate passed — show layout
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('admin-layout').style.display = '';
+
+        // Populate admin user info
+        if (admin && admin.displayName) {
+          document.getElementById('admin-name').textContent = admin.displayName;
+          var avatarEl = document.getElementById('admin-avatar');
+          if (admin.photoURL) {
+            avatarEl.style.backgroundImage = 'url(' + admin.photoURL + ')';
+          } else {
+            avatarEl.textContent = admin.displayName.charAt(0).toUpperCase();
+          }
+        }
+
+        // ── Load dashboard stats ──
+        var db = firebase.firestore();
+
+        // Helper: count docs in a collection
+        function countCollection(name, elId) {
+          db.collection(name).get().then(function (snap) {
+            var el = document.getElementById(elId);
+            if (el) el.textContent = snap.size.toLocaleString();
+          }).catch(function () {
+            var el = document.getElementById(elId);
+            if (el) el.textContent = '0';
+          });
+        }
+
+        // Helper: count docs matching a query
+        function countQuery(ref, elId) {
+          ref.get().then(function (snap) {
+            var el = document.getElementById(elId);
+            if (el) {
+              el.textContent = snap.size.toLocaleString();
+              // Update corresponding nav badge
+              if (snap.size > 0) {
+                el.classList.add('has-items');
+              }
+            }
+          }).catch(function () {
+            var el = document.getElementById(elId);
+            if (el) el.textContent = '0';
+          });
+        }
+
+        // Platform stats
+        countCollection('users', 'stat-users');
+        countQuery(db.collection('users').where('isCreator', '==', true), 'stat-creators');
+        countCollection('products', 'stat-products');
+        countCollection('orders', 'stat-orders');
+
+        // Pending queues
+        // Count pending moderation across all content types
+        var modTypes = ['products', 'services', 'mixes', 'models'];
+        var modPromises = modTypes.map(function (t) {
+          return db.collection(t).where('status', '==', 'pending_review').get()
+            .then(function (snap) { return snap.size; })
+            .catch(function () { return 0; });
+        });
+        Promise.all(modPromises).then(function (counts) {
+          var total = counts.reduce(function (a, b) { return a + b; }, 0);
+          var el = document.getElementById('stat-pending-mod');
+          if (el) el.textContent = total;
+        });
+        countQuery(
+          db.collection('reports').where('status', '==', 'pending'),
+          'stat-pending-reports'
+        );
+        countQuery(
+          db.collection('dmca_requests').where('status', '==', 'pending'),
+          'stat-pending-dmca'
+        );
+        countQuery(
+          db.collection('creator_applications').where('status', '==', 'pending'),
+          'stat-pending-apps'
+        );
+
+        // Nav badges
+        function setBadge(badgeId, ref) {
+          ref.get().then(function (snap) {
+            var badge = document.getElementById(badgeId);
+            if (badge && snap.size > 0) {
+              badge.textContent = snap.size;
+              badge.style.display = 'inline-flex';
+            }
+          }).catch(function () {});
+        }
+        // Nav badges for moderation (all types)
+        Promise.all(modTypes.map(function (t) {
+          return db.collection(t).where('status', '==', 'pending_review').get()
+            .then(function (snap) { return snap.size; })
+            .catch(function () { return 0; });
+        })).then(function (counts) {
+          var total = counts.reduce(function (a, b) { return a + b; }, 0);
+          var badge = document.getElementById('mod-count');
+          if (badge && total > 0) { badge.textContent = total; badge.style.display = 'inline-flex'; }
+        });
+        setBadge('reports-count', db.collection('reports').where('status', '==', 'pending'));
+        setBadge('creators-count', db.collection('creator_applications').where('status', '==', 'pending'));
+
+        // ── Security feed (last 10 security events) ──
+        db.collection('admin_logs')
+          .where('type', '==', 'security')
+          .orderBy('timestamp', 'desc')
+          .limit(10)
+          .get()
+          .then(function (snap) {
+            if (snap.empty) return;
+            var feed = document.getElementById('security-feed');
+            feed.innerHTML = '';
+            snap.forEach(function (doc) {
+              var d = doc.data();
+              var item = document.createElement('div');
+              item.className = 'feed-item';
+              var time = d.timestamp ? d.timestamp.toDate() : new Date();
+              item.innerHTML =
+                '<div class="feed-dot feed-dot-red"></div>' +
+                '<div class="feed-body">' +
+                  '<div class="feed-text">' + (d.message || 'Security event') + '</div>' +
+                  '<div class="feed-time">' + formatTimeAgo(time) + '</div>' +
+                '</div>';
+              feed.appendChild(item);
+            });
+          }).catch(function () {});
+
+        // ── Activity feed (last 10 admin actions) ──
+        db.collection('admin_logs')
+          .orderBy('timestamp', 'desc')
+          .limit(10)
+          .get()
+          .then(function (snap) {
+            if (snap.empty) return;
+            var feed = document.getElementById('activity-feed');
+            feed.innerHTML = '';
+            snap.forEach(function (doc) {
+              var d = doc.data();
+              var item = document.createElement('div');
+              item.className = 'feed-item';
+              var time = d.timestamp ? d.timestamp.toDate() : new Date();
+              item.innerHTML =
+                '<div class="feed-dot"></div>' +
+                '<div class="feed-body">' +
+                  '<div class="feed-text">' + (d.message || d.action || 'Action') + '</div>' +
+                  '<div class="feed-meta">' +
+                    '<span>' + (d.adminName || 'System') + '</span>' +
+                    '<span>' + formatTimeAgo(time) + '</span>' +
+                  '</div>' +
+                '</div>';
+              feed.appendChild(item);
+            });
+          }).catch(function () {});
+
+        // ── Threat level ──
+        db.collection('reports').where('status', '==', 'pending').get().then(function (snap) {
+          var el = document.getElementById('threat-level');
+          if (!el) return;
+          var count = snap.size;
+          if (count >= 10) {
+            el.className = 'threat-level threat-high';
+            el.innerHTML = '<span class="threat-dot"></span>HIGH';
+          } else if (count >= 3) {
+            el.className = 'threat-level threat-med';
+            el.innerHTML = '<span class="threat-dot"></span>MEDIUM';
+          } else {
+            el.className = 'threat-level threat-low';
+            el.innerHTML = '<span class="threat-dot"></span>LOW';
+          }
+        }).catch(function () {});
+
+      }).catch(function (err) {
+        // Auth failed — show error
+        var msg = document.getElementById('auth-gate-msg');
+        var spinner = document.querySelector('.auth-gate-spinner');
+        if (spinner) spinner.style.display = 'none';
+        if (msg) {
+          msg.textContent = err.message || 'Access denied. Admin privileges required.';
+          msg.style.color = '#f87171';
+        }
+      });
+    }
+
+    boot();
+
+    // ── Utility: relative time ──
+    function formatTimeAgo(date) {
+      var seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (seconds < 60) return 'just now';
+      var minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return minutes + 'm ago';
+      var hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + 'h ago';
+      var days = Math.floor(hours / 24);
+      if (days < 7) return days + 'd ago';
+      return date.toLocaleDateString();
+    }
+  })();
+  </script>
+</body>
+</html>
