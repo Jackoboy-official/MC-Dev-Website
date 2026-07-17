@@ -70,6 +70,11 @@ export interface StorefrontConfig {
   location?: string;
   ctaLabel?: string; // e.g. "Work with me"
   ctaUrl?: string; // where the primary CTA points (Discord, form, email…)
+  // Section visibility (the storefront "builder" — creators toggle what shows).
+  hideLinks?: boolean;
+  hideListings?: boolean;
+  hideUpdates?: boolean;
+  hideAbout?: boolean;
 }
 
 /** `site_config/global` — platform-wide flags. */

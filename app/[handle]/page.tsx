@@ -7,6 +7,7 @@ import { ListingGrid } from "@/components/marketplace/ListingGrid";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
 import { LinkTree } from "@/components/storefront/LinkTree";
+import { subscriptionTier } from "@/lib/data/types";
 
 const DEFAULT_ACCENT = "#1A8049";
 
@@ -50,8 +51,10 @@ export default async function StorefrontPage({
 
   const { profile, listings } = store;
   const displayName = profile.name || store.handle;
-  const accent = profile.storefront?.accent || DEFAULT_ACCENT;
+  const sf = profile.storefront ?? {};
+  const accent = sf.accent || DEFAULT_ACCENT;
   const about = profile.extendedBio;
+  const isPaid = subscriptionTier(profile) !== "free";
 
   // Merge any legacy top-level social fields with the links map (map wins).
   const legacyKeys = ["website", "discord", "youtube", "twitter", "github", "tiktok", "instagram", "twitch"];
@@ -68,11 +71,14 @@ export default async function StorefrontPage({
 
       <Container className="pb-20 pt-12">
         {/* Link-tree */}
-        <div className="mb-16">
-          <LinkTree links={links} />
-        </div>
+        {!sf.hideLinks && (
+          <div className="mb-16">
+            <LinkTree links={links} />
+          </div>
+        )}
 
         {/* Listings */}
+        {!sf.hideListings && (
         <section className="mb-16">
           <div className="mb-6">
             <SectionHeading title={`Work by ${displayName}`} />
@@ -86,9 +92,10 @@ export default async function StorefrontPage({
             }}
           />
         </section>
+        )}
 
         {/* Updates */}
-        {store.posts.length > 0 && (
+        {!sf.hideUpdates && store.posts.length > 0 && (
           <section className="mx-auto mb-16 max-w-[34rem]">
             <div className="mb-4"><SectionHeading title="Updates" /></div>
             <ul className="flex flex-col gap-3">
@@ -102,7 +109,7 @@ export default async function StorefrontPage({
         )}
 
         {/* About */}
-        {about && (
+        {about && !sf.hideAbout && (
           <section className="mx-auto max-w-[68ch]">
             <div className="mb-4">
               <SectionHeading title="About" />
@@ -111,7 +118,8 @@ export default async function StorefrontPage({
           </section>
         )}
 
-        {/* Free-tier badge (removable on Pro — Phase 5) */}
+        {/* Free-tier badge — removed on paid plans. */}
+        {!isPaid && (
         <div className="mt-20 flex justify-center">
           <Link
             href="/"
@@ -124,6 +132,7 @@ export default async function StorefrontPage({
             Powered by MC Dev
           </Link>
         </div>
+        )}
       </Container>
     </div>
   );
