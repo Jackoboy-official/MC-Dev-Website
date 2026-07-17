@@ -1,0 +1,40 @@
+name: Deploy (Cloudflare)
+
+# MANUAL ONLY. The live waitlist at mcdev.store must not break, so there is no
+# auto-deploy on push. Trigger a preview or production cutover deliberately from
+# the Actions tab once the DNS/Cloudflare cutover is approved.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target"
+        required: true
+        default: preview
+        type: choice
+        options: [preview, production]
+
+jobs:
+  deploy:
+    name: OpenNext → Cloudflare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (OpenNext)
+        run: npx opennextjs-cloudflare build
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # `versions upload` for preview (no traffic); `deploy` for production.
+          command: >-
+            ${{ inputs.environment == 'production' && 'deploy' || 'versions upload' }}

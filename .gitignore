@@ -2,6 +2,17 @@
 node_modules/
 functions/node_modules/
 
+# Next.js
+.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Cloudflare / OpenNext build output
+.open-next/
+.wrangler/
+.vercel/
+
 # Logs
 *.log
 firebase-debug.log
@@ -16,9 +27,16 @@ ui-debug.log
 # Environment & secrets (never commit these)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 serviceAccount*.json
+
+# Cloudflare generated types
+cloudflare-env.d.ts
+
+# MCP config — contains the 21st.dev API key, keep it local only
+.mcp.json
 
 # Editor / OS cruft
 .DS_Store

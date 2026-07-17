@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mcdev-store",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-07-01",
+  // Required by the OpenNext adapter for Node API compatibility on Workers.
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // Secrets (never committed) are set with `wrangler secret put`:
+  //   FIREBASE_SERVICE_ACCOUNT   — Admin SDK credentials (server writes)
+  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET  — added at Phase 3
+  // Public NEXT_PUBLIC_* config is baked from lib/firebase/config.ts defaults.
+}

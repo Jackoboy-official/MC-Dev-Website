@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* ============================================================
+   MC Dev Store — Design Tokens
+   Brand identity preserved from the original system:
+   Grove (green) · Lime (accent) · Stone (neutral) · dark base.
+   Exposed to Tailwind v4 via @theme so utilities like
+   `bg-grove-500`, `text-ink`, `font-display` exist.
+   ============================================================ */
+@theme {
+  /* ── Surfaces (dark base) ── */
+  --color-bg: #101010;
+  --color-surface: #171716;
+  --color-surface-raised: #1c1c1a;
+  --color-surface-hover: #232321;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+
+  /* ── Ink (text) ── */
+  --color-ink: #edede7;
+  --color-ink-muted: #9b998f;
+  --color-ink-faint: #6a685f;
+
+  /* ── Grove (primary brand green) ── */
+  --color-grove-50: #e8f5ec;
+  --color-grove-100: #c5e6ce;
+  --color-grove-200: #8dc9a0;
+  --color-grove-300: #55ac72;
+  --color-grove-400: #2e955a;
+  --color-grove-500: #1a8049;
+  --color-grove-600: #146b3c;
+  --color-grove-700: #0f5630;
+  --color-grove-800: #0a3f23;
+
+  /* ── Lime (accent) ── */
+  --color-lime-light: #d4e8a0;
+  --color-lime: #8fc740;
+  --color-lime-deep: #6b9e2a;
+
+  /* ── Status ── */
+  --color-success: #1a8049;
+  --color-warning: #d99a2b;
+  --color-danger: #d94a3d;
+  --color-info: #3d7dd9;
+
+  /* ── Typography ── */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+
+  /* ── Radius ── */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* ── Motion ── */
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Layout ── */
+  --spacing-gutter: 28px;
+}
+
+/* ============================================================
+   Base layer
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-grove-500);
+    color: #fff;
+  }
+
+  /* Keyboard focus — grove ring, brand-consistent */
+  :focus-visible {
+    outline: 2px solid var(--color-grove-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Headings default to the display family */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Drop the native search clear/decoration — we render our own close control. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/* Logo cursor — a slow, calm blink (not a hard terminal caret). */
+.logo-cursor {
+  transform-origin: center;
+  animation: logo-blink 2.4s var(--ease-brand) infinite;
+}
+@keyframes logo-blink {
+  0%, 44%, 100% { opacity: 1; }
+  50%, 94% { opacity: 0.25; }
+}
+
+/* Respect reduced motion globally; components add richer fallbacks. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-cursor {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
