@@ -94,7 +94,7 @@ export default function AccountOverviewPage() {
             </p>
           </div>
           <Link
-            href="/signup"
+            href="/studio/listings/new"
             className="shrink-0 rounded-full bg-grove-500 px-5 py-2.5 text-[0.88rem] font-semibold text-white transition-colors hover:bg-grove-400"
           >
             Start selling

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Gallery } from "@/components/marketplace/Gallery";
 import { LISTING_TYPE_META } from "@/components/marketplace/listingTypeMeta";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
+import { RequestQuoteButton } from "@/components/marketplace/RequestQuoteButton";
 
 const VALID_TYPES: ListingType[] = ["plugin", "mod", "model", "mix", "service"];
 const CATEGORY_HREF: Record<ListingType, string> = {
@@ -184,6 +185,9 @@ export default async function ListingPage({
             <p className="mt-3 text-center text-[0.78rem] text-ink-faint">
               {listing.price > 0 ? "Instant delivery to your library." : "Yours instantly — free."}
             </p>
+            {isService && (
+              <RequestQuoteButton serviceId={listing.id} serviceName={listing.name} creatorId={listing.creatorId} href={listing.href} />
+            )}
 
             {/* Creator */}
             {listing.creatorName && (

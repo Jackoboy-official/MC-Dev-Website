@@ -87,6 +87,20 @@ export default async function StorefrontPage({
           />
         </section>
 
+        {/* Updates */}
+        {store.posts.length > 0 && (
+          <section className="mx-auto mb-16 max-w-[34rem]">
+            <div className="mb-4"><SectionHeading title="Updates" /></div>
+            <ul className="flex flex-col gap-3">
+              {store.posts.map((p) => (
+                <li key={p.id} className="rounded-2xl border border-line bg-surface p-4">
+                  <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-ink">{p.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* About */}
         {about && (
           <section className="mx-auto max-w-[68ch]">

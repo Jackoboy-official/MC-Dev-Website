@@ -5,6 +5,7 @@ import Stripe from "stripe";
 import { getStripe } from "@/lib/stripe/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { sendEmail, orderReceiptHtml } from "@/lib/email/send";
+import { tierForPriceId } from "@/lib/stripe/plans";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,11 @@ export async function POST(req: NextRequest) {
       await handleCheckoutCompleted(db, event.data.object as Stripe.Checkout.Session);
     } else if (event.type === "account.updated") {
       await handleAccountUpdated(db, event.data.object as Stripe.Account);
+    } else if (
+      event.type === "customer.subscription.updated" ||
+      event.type === "customer.subscription.deleted"
+    ) {
+      await handleSubscription(db, event.data.object as Stripe.Subscription, event.type);
     }
     return NextResponse.json({ received: true });
   } catch (err) {
@@ -77,6 +83,21 @@ async function handleCheckoutCompleted(db: Firestore, session: Stripe.Checkout.S
   const metadata = session.metadata || {};
   const uid = metadata.uid;
   if (!uid) return;
+
+  if (metadata.type === "subscription") {
+    await db.collection("users").doc(uid).set(
+      {
+        stripeCustomerId: session.customer,
+        subscription: {
+          tier: metadata.tier || "pro",
+          status: "active",
+          stripeSubscriptionId: session.subscription,
+        },
+      },
+      { merge: true },
+    );
+    return;
+  }
 
   if (metadata.type === "credits") {
     const creditAmount = parseInt(metadata.creditAmount ?? "0", 10) || 0;
@@ -162,6 +183,33 @@ async function handleCheckoutCompleted(db: Firestore, session: Stripe.Checkout.S
       ),
     });
   }
+}
+
+async function handleSubscription(
+  db: Firestore,
+  subscription: Stripe.Subscription,
+  eventType: string,
+) {
+  const customerId =
+    typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
+  const snap = await db.collection("users").where("stripeCustomerId", "==", customerId).limit(1).get();
+  if (snap.empty) return;
+
+  const canceled = eventType === "customer.subscription.deleted" || subscription.status === "canceled";
+  const priceId = subscription.items.data[0]?.price?.id;
+  const periodEnd = (subscription as unknown as { current_period_end?: number }).current_period_end;
+
+  await snap.docs[0].ref.set(
+    {
+      subscription: {
+        tier: canceled ? "free" : tierForPriceId(priceId),
+        status: canceled ? "canceled" : subscription.status,
+        stripeSubscriptionId: subscription.id,
+        currentPeriodEnd: periodEnd ? periodEnd * 1000 : null,
+      },
+    },
+    { merge: true },
+  );
 }
 
 async function handleAccountUpdated(db: Firestore, account: Stripe.Account) {

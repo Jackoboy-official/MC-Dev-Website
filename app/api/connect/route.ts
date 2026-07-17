@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
     const origin = req.nextUrl.origin;
     const link = await stripe.accountLinks.create({
       account: accountId,
-      refresh_url: `${origin}/account/earnings?stripe=refresh`,
-      return_url: `${origin}/account/earnings?stripe=return`,
+      refresh_url: `${origin}/studio/earnings?stripe=refresh`,
+      return_url: `${origin}/studio/earnings?stripe=return`,
       type: "account_onboarding",
     });
 

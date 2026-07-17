@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, Library, Store, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Library, Store, Settings, LogOut, Package } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 function initials(s: string): string {
@@ -33,6 +33,7 @@ export function AccountMenu() {
   const items = [
     { href: "/account", label: "Overview", icon: LayoutDashboard },
     { href: "/account/library", label: "Library", icon: Library },
+    { href: "/studio", label: "Creator studio", icon: Package },
     { href: "/account/settings", label: "Settings", icon: Settings },
     ...(handle ? [{ href: `/@${handle}`, label: "Your storefront", icon: Store }] : []),
   ];

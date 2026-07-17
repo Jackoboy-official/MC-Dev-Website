@@ -12,7 +12,6 @@ import {
   Store,
   LogOut,
   Loader2,
-  Wallet,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Container } from "@/components/ui/Container";
@@ -22,7 +21,6 @@ const NAV = [
   { href: "/account", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/account/library", label: "Library", icon: Library },
   { href: "/account/orders", label: "Orders", icon: Receipt },
-  { href: "/account/earnings", label: "Earnings", icon: Wallet },
   { href: "/account/credits", label: "Credits", icon: CreditCard },
   { href: "/account/billing", label: "Billing", icon: CreditCard },
   { href: "/account/settings", label: "Settings", icon: Settings },
