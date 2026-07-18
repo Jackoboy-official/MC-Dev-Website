@@ -180,7 +180,7 @@ export function Nav() {
                   >
                     Sign in
                   </Link>
-                  <Button href="/signup" size="sm" className="hidden rounded-full sm:inline-flex">
+                  <Button href="/signup?intent=sell" size="sm" className="hidden rounded-full sm:inline-flex">
                     Start selling
                   </Button>
                 </>
@@ -267,7 +267,7 @@ export function Nav() {
                     <Button href="/signin" variant="outline" size="md" className="flex-1 rounded-full">
                       Sign in
                     </Button>
-                    <Button href="/signup" size="md" className="flex-1 rounded-full">
+                    <Button href="/signup?intent=sell" size="md" className="flex-1 rounded-full">
                       Start selling
                     </Button>
                   </>

@@ -20,7 +20,7 @@ import { GoogleButton } from "./GoogleButton";
 
 type NameState = "idle" | "checking" | "available" | "taken" | "invalid";
 
-export function SignUpForm() {
+export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,6 +82,7 @@ export function SignUpForm() {
         banned: false,
         suspended: false,
         isCreator: false,
+        intent,
         createdAt: serverTimestamp(),
       });
       batch.set(doc(db(), "usernames", lower), {
@@ -103,6 +104,10 @@ export function SignUpForm() {
     setError(null);
     setBusy(true);
     try {
+      // Carry the chosen intent into the /onboarding handle-claim step.
+      try {
+        sessionStorage.setItem("mcdev-intent", intent);
+      } catch {}
       await signInWithPopup(auth(), new GoogleAuthProvider());
       await pushSession(auth().currentUser!);
       router.push("/onboarding");

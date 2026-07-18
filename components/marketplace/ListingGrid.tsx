@@ -23,7 +23,7 @@ export function ListingGrid({
           empty?.body ??
           "This space fills up as creators publish their work. Check back soon — or be one of the first."
         }
-        action={empty?.action ?? { label: "Start selling", href: "/signup" }}
+        action={empty?.action ?? { label: "Start selling", href: "/signup?intent=sell" }}
       />
     );
   }

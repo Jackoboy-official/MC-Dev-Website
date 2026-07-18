@@ -42,7 +42,7 @@ export default function AboutPage() {
       </ProseSection>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        <Button href="/signup" size="md" className="rounded-full">
+        <Button href="/signup?intent=sell" size="md" className="rounded-full">
           Start selling
         </Button>
         <Button href="/browse" variant="outline" size="md" className="rounded-full">

@@ -58,7 +58,7 @@ export default async function HomePage() {
             </form>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button href="/signup" size="lg">
+              <Button href="/signup?intent=sell" size="lg">
                 Start selling
               </Button>
               <Button href="/browse" variant="outline" size="lg">
@@ -120,7 +120,7 @@ export default async function HomePage() {
           empty={{
             title: "The first listings are coming",
             body: "MC Dev is brand new and filling up with founding creators. Be one of the first to publish — and keep every cent.",
-            action: { label: "Start selling", href: "/signup" },
+            action: { label: "Start selling", href: "/signup?intent=sell" },
           }}
         />
       </Container>
@@ -195,7 +195,7 @@ export default async function HomePage() {
             Upgrade only when you&apos;re ready to scale.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button href="/signup" size="lg">
+            <Button href="/signup?intent=sell" size="lg">
               Start selling free
             </Button>
             <Button href="/pricing" variant="outline" size="lg">

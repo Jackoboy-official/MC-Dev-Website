@@ -80,7 +80,7 @@ export function BrowseView({
               action={
                 filtered
                   ? { label: "Browse everything", href: "/browse" }
-                  : { label: "Start selling", href: "/signup" }
+                  : { label: "Start selling", href: "/signup?intent=sell" }
               }
             />
           ) : (

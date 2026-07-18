@@ -24,6 +24,14 @@ export function OnboardingForm() {
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Pick up the intent chosen on the signup step (Google path).
+  useEffect(() => {
+    try {
+      const stored = sessionStorage.getItem("mcdev-intent");
+      if (stored === "buy" || stored === "sell") setIntent(stored);
+    } catch {}
+  }, []);
+
   // Guard: need a session; skip if a handle already exists.
   useEffect(() => {
     if (loading) return;
@@ -82,6 +90,7 @@ export function OnboardingForm() {
         banned: false,
         suspended: false,
         isCreator: false,
+        intent,
         createdAt: serverTimestamp(),
       });
       batch.set(doc(db(), "usernames", lower), { uid: user.uid, createdAt: serverTimestamp() });
