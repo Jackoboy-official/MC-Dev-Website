@@ -8,6 +8,8 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { authFieldClass } from "@/components/auth/AuthShell";
 import type { StorefrontConfig } from "@/lib/data/types";
+import { SectionBuilder } from "@/components/storefront/SectionBuilder";
+import { orderedSectionKeys, STOREFRONT_SECTIONS, type SectionKey } from "@/lib/storefront/sections";
 
 const LINK_FIELDS = [
   { key: "website", label: "Website", placeholder: "https://yoursite.com" },
@@ -30,10 +32,8 @@ const EMPTY = {
   banner: "",
   ctaLabel: "",
   ctaUrl: "",
-  hideLinks: false,
-  hideListings: false,
-  hideUpdates: false,
-  hideAbout: false,
+  sectionOrder: STOREFRONT_SECTIONS.map((s) => s.key) as SectionKey[],
+  hidden: {} as Partial<Record<SectionKey, boolean>>,
   links: Object.fromEntries(LINK_FIELDS.map((f) => [f.key, ""])) as Record<string, string>,
 };
 
@@ -58,10 +58,13 @@ export default function SettingsPage() {
       banner: sf.banner || "",
       ctaLabel: sf.ctaLabel || "",
       ctaUrl: sf.ctaUrl || "",
-      hideLinks: sf.hideLinks ?? false,
-      hideListings: sf.hideListings ?? false,
-      hideUpdates: sf.hideUpdates ?? false,
-      hideAbout: sf.hideAbout ?? false,
+      sectionOrder: orderedSectionKeys(sf),
+      hidden: {
+        links: sf.hideLinks ?? false,
+        listings: sf.hideListings ?? false,
+        updates: sf.hideUpdates ?? false,
+        about: sf.hideAbout ?? false,
+      },
       links: { ...EMPTY.links, ...links },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,10 +95,11 @@ export default function SettingsPage() {
         banner: form.banner.trim(),
         ctaLabel: form.ctaLabel.trim(),
         ctaUrl: form.ctaUrl.trim(),
-        hideLinks: form.hideLinks,
-        hideListings: form.hideListings,
-        hideUpdates: form.hideUpdates,
-        hideAbout: form.hideAbout,
+        hideLinks: form.hidden.links ?? false,
+        hideListings: form.hidden.listings ?? false,
+        hideUpdates: form.hidden.updates ?? false,
+        hideAbout: form.hidden.about ?? false,
+        sectionOrder: form.sectionOrder,
       };
       await updateDoc(doc(db(), "users", user.uid), {
         name: form.name.trim(),
@@ -205,24 +209,17 @@ export default function SettingsPage() {
           </div>
         </Section>
 
-        <Section title="Storefront sections">
-          <p className="-mt-2 text-[0.82rem] text-ink-faint">Choose what shows on your public storefront.</p>
-          {([
-            ["hideLinks", "Links"],
-            ["hideListings", "Listings"],
-            ["hideUpdates", "Updates (posts)"],
-            ["hideAbout", "About"],
-          ] as const).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2.5 text-[0.9rem] text-ink">
-              <input
-                type="checkbox"
-                checked={!form[key]}
-                onChange={(e) => set(key, !e.target.checked)}
-                className="h-4 w-4 accent-grove-500"
-              />
-              Show {label}
-            </label>
-          ))}
+        <Section title="Storefront builder">
+          <p className="-mt-2 text-[0.82rem] text-ink-faint">
+            Drag to reorder your storefront sections, or use the arrows. Toggle the eye to show or hide each one.
+          </p>
+          <SectionBuilder
+            value={{ order: form.sectionOrder, hidden: form.hidden }}
+            onChange={(next) => {
+              setForm((f) => ({ ...f, sectionOrder: next.order, hidden: next.hidden }));
+              setSaved(false);
+            }}
+          />
         </Section>
 
         {error && <p className="text-[0.85rem] text-danger">{error}</p>}

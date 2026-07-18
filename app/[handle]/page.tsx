@@ -8,6 +8,10 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StorefrontHeader } from "@/components/storefront/StorefrontHeader";
 import { LinkTree } from "@/components/storefront/LinkTree";
 import { subscriptionTier } from "@/lib/data/types";
+import { orderedSectionKeys, isSectionHidden, type SectionKey } from "@/lib/storefront/sections";
+import { cookies } from "next/headers";
+import { verifyFirebaseIdToken } from "@/lib/firebase/auth-edge";
+import { getFollowerCount, isFollowing } from "@/lib/data/follows";
 
 const DEFAULT_ACCENT = "#1A8049";
 
@@ -65,58 +69,78 @@ export default async function StorefrontPage({
   }
   const links = { ...legacyLinks, ...(profile.links ?? {}) };
 
+  // Movable sections, rendered in the creator's chosen order. A section is
+  // shown only when it isn't hidden and actually has content.
+  const sectionNodes: Record<SectionKey, React.ReactNode> = {
+    links: (
+      <div className="mb-16">
+        <LinkTree links={links} />
+      </div>
+    ),
+    listings: (
+      <section className="mb-16">
+        <div className="mb-6">
+          <SectionHeading title={`Work by ${displayName}`} />
+        </div>
+        <ListingGrid
+          listings={listings}
+          empty={{
+            title: "No listings yet",
+            body: `${displayName} hasn't published anything yet. Follow along — new work will show up right here.`,
+            action: { label: "Explore the marketplace", href: "/browse" },
+          }}
+        />
+      </section>
+    ),
+    updates: store.posts.length > 0 ? (
+      <section className="mx-auto mb-16 max-w-[34rem]">
+        <div className="mb-4"><SectionHeading title="Updates" /></div>
+        <ul className="flex flex-col gap-3">
+          {store.posts.map((p) => (
+            <li key={p.id} className="rounded-2xl border border-line bg-surface p-4">
+              <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-ink">{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null,
+    about: about ? (
+      <section className="mx-auto mb-16 max-w-[68ch]">
+        <div className="mb-4">
+          <SectionHeading title="About" />
+        </div>
+        <p className="whitespace-pre-line text-[1rem] leading-relaxed text-ink-muted">{about}</p>
+      </section>
+    ) : null,
+  };
+
+  const orderedSections = orderedSectionKeys(sf)
+    .filter((key) => !isSectionHidden(sf, key) && sectionNodes[key] != null);
+
+  // Follow state for the viewer.
+  const jar = await cookies();
+  const viewer = await verifyFirebaseIdToken(jar.get("__session")?.value);
+  const [followerCount, following] = await Promise.all([
+    getFollowerCount(store.uid),
+    isFollowing(viewer?.uid, store.uid),
+  ]);
+
   return (
     <div style={{ "--sf-accent": accent } as React.CSSProperties}>
-      <StorefrontHeader profile={profile} handle={store.handle} listingCount={listings.length} />
+      <StorefrontHeader
+        profile={profile}
+        handle={store.handle}
+        listingCount={listings.length}
+        creatorId={store.uid}
+        following={following}
+        followerCount={followerCount}
+        isSelf={viewer?.uid === store.uid}
+      />
 
       <Container className="pb-20 pt-12">
-        {/* Link-tree */}
-        {!sf.hideLinks && (
-          <div className="mb-16">
-            <LinkTree links={links} />
-          </div>
-        )}
-
-        {/* Listings */}
-        {!sf.hideListings && (
-        <section className="mb-16">
-          <div className="mb-6">
-            <SectionHeading title={`Work by ${displayName}`} />
-          </div>
-          <ListingGrid
-            listings={listings}
-            empty={{
-              title: "No listings yet",
-              body: `${displayName} hasn't published anything yet. Follow along — new work will show up right here.`,
-              action: { label: "Explore the marketplace", href: "/browse" },
-            }}
-          />
-        </section>
-        )}
-
-        {/* Updates */}
-        {!sf.hideUpdates && store.posts.length > 0 && (
-          <section className="mx-auto mb-16 max-w-[34rem]">
-            <div className="mb-4"><SectionHeading title="Updates" /></div>
-            <ul className="flex flex-col gap-3">
-              {store.posts.map((p) => (
-                <li key={p.id} className="rounded-2xl border border-line bg-surface p-4">
-                  <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-ink">{p.text}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* About */}
-        {about && !sf.hideAbout && (
-          <section className="mx-auto max-w-[68ch]">
-            <div className="mb-4">
-              <SectionHeading title="About" />
-            </div>
-            <p className="whitespace-pre-line text-[1rem] leading-relaxed text-ink-muted">{about}</p>
-          </section>
-        )}
+        {orderedSections.map((key) => (
+          <div key={key}>{sectionNodes[key]}</div>
+        ))}
 
         {/* Free-tier badge — removed on paid plans. */}
         {!isPaid && (

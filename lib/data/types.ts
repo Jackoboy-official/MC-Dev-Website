@@ -54,8 +54,24 @@ export interface UserDoc {
   // Rebuild additions (additive, defaulted).
   subscription?: Subscription;
   storefront?: StorefrontConfig;
+  verification?: VerificationInfo;
 
   [key: string]: unknown;
+}
+
+/** The three earned trust tiers — never purchasable, granted by admins. */
+export type VerificationTier = "trusted" | "proven" | "expert";
+
+/** Creator verification, stored on `users.verification` (admin-writable only). */
+export interface VerificationInfo {
+  tier: VerificationTier;
+  grantedAt?: Date | number | null;
+  grantedBy?: string;
+}
+
+/** The creator's current verification tier, or null if unverified. */
+export function verificationTier(u: Pick<UserDoc, "verification">): VerificationTier | null {
+  return u.verification?.tier ?? null;
 }
 
 /**
@@ -75,6 +91,10 @@ export interface StorefrontConfig {
   hideListings?: boolean;
   hideUpdates?: boolean;
   hideAbout?: boolean;
+  // Order the movable sections appear in on the public storefront. Values are
+  // section keys ("links" | "listings" | "updates" | "about"); unknown or
+  // missing keys fall back to the default order. See lib/storefront/sections.ts.
+  sectionOrder?: string[];
 }
 
 /** `site_config/global` — platform-wide flags. */

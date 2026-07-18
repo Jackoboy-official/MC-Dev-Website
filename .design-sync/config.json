@@ -1,0 +1,19 @@
+{
+  "pkg": "mcdev-store",
+  "globalName": "MCDevStore",
+  "projectId": "85c289fc-57d1-4777-a1d3-1b730f24d7b3",
+  "shape": "package",
+  "srcDir": "components/ui",
+  "tsconfig": "./.design-sync/tsconfig.ds.json",
+  "cssEntry": "./.design-sync/build/ds.css",
+  "dtsPropsFor": {
+    "Badge": "className?: string;\n  children: React.ReactNode;",
+    "TierBadge": "tier: \"trusted\" | \"proven\" | \"expert\";\n  className?: string;",
+    "Button": "variant?: \"primary\" | \"outline\" | \"ghost\" | \"white\";\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** When set, renders an anchor instead of a button. */\n  href?: string;\n  className?: string;\n  children: React.ReactNode;",
+    "Container": "className?: string;\n  children: React.ReactNode;",
+    "EmptyState": "icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;\n  title: string;\n  body: string;\n  action?: { label: string; href: string };\n  className?: string;",
+    "PriceTag": "price: number;\n  size?: \"sm\" | \"md\" | \"lg\";\n  className?: string;",
+    "SectionHeading": "title: string;\n  description?: string;\n  action?: { label: string; href: string };"
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}
