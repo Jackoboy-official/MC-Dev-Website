@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ListingGrid } from "@/components/marketplace/ListingGrid";
+import { PromotedSlot } from "@/components/marketplace/PromotedSlot";
 import { getFeaturedListings } from "@/lib/data/listings";
 import { CATEGORIES } from "@/lib/data/categories";
 
@@ -110,6 +111,9 @@ export default async function HomePage() {
             description="Real listings from founding creators. No placeholders, no fakes — when it's here, it's real."
             action={{ label: "Browse all", href: "/browse" }}
           />
+        </div>
+        <div className="mb-6 empty:mb-0">
+          <PromotedSlot placement="home" />
         </div>
         <ListingGrid
           listings={featured}

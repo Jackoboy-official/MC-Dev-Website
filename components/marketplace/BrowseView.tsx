@@ -3,6 +3,7 @@ import { applyBrowseParams, type Listing, type BrowseParams } from "@/lib/data/l
 import { CategoryTabs } from "./CategoryTabs";
 import { BrowseControls } from "./BrowseControls";
 import { ListingGrid } from "./ListingGrid";
+import { PromotedSlot } from "./PromotedSlot";
 
 /**
  * Shared layout for /browse and every /browse/[category]. Reads are done by the
@@ -40,6 +41,11 @@ export function BrowseView({
 
       <div className="mb-6">
         <BrowseControls total={results.length} />
+      </div>
+
+      {/* Promoted slot — renders only when a campaign is running for this placement. */}
+      <div className="mb-6 empty:mb-0">
+        <PromotedSlot placement="browse" />
       </div>
 
       <ListingGrid

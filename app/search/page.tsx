@@ -3,6 +3,7 @@ import { Search, SearchX } from "lucide-react";
 import { searchListings } from "@/lib/data/listings";
 import { Container } from "@/components/ui/Container";
 import { ListingGrid } from "@/components/marketplace/ListingGrid";
+import { PromotedSlot } from "@/components/marketplace/PromotedSlot";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CategoryTabs } from "@/components/marketplace/CategoryTabs";
 
@@ -48,6 +49,9 @@ export default async function SearchPage({
             {results.length} {results.length === 1 ? "result" : "results"} for{" "}
             <span className="font-semibold text-ink">“{query}”</span>
           </p>
+          <div className="mb-6 empty:mb-0">
+            <PromotedSlot placement="search" />
+          </div>
           <ListingGrid
             listings={results}
             empty={{
