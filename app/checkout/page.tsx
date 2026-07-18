@@ -17,6 +17,8 @@ export default function CheckoutPage() {
   const { items, subtotal } = useCart();
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [codeInput, setCodeInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState("");
 
   // Guard: need auth + a non-empty cart.
   useEffect(() => {
@@ -29,10 +31,15 @@ export default function CheckoutPage() {
   }, [loading, user, items.length, router]);
 
   const fetchClientSecret = useCallback(async () => {
+    setError(null);
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ type: "listing", items: items.map((i) => ({ id: i.id, type: i.type })) }),
+      body: JSON.stringify({
+        type: "listing",
+        items: items.map((i) => ({ id: i.id, type: i.type })),
+        ...(appliedCode ? { discountCode: appliedCode } : {}),
+      }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -42,7 +49,7 @@ export default function CheckoutPage() {
     setClientSecret(data.clientSecret);
     return data.clientSecret as string;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items]);
+  }, [items, appliedCode]);
 
   if (loading || !user || items.length === 0) {
     return (
@@ -73,10 +80,28 @@ export default function CheckoutPage() {
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-line bg-white">
+            <div key={appliedCode} className="overflow-hidden rounded-2xl border border-line bg-white">
               <EmbeddedCheckoutProvider stripe={getStripeJs()} options={{ fetchClientSecret }}>
                 <EmbeddedCheckout />
               </EmbeddedCheckoutProvider>
+            </div>
+          )}
+          {!error && (
+            <div className="mt-3 flex items-center gap-2">
+              <input
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                placeholder="Discount code"
+                className="w-40 rounded-lg border border-line bg-surface px-3 py-2 text-[0.82rem] font-mono text-ink placeholder:text-ink-faint focus:border-grove-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setAppliedCode(codeInput)}
+                disabled={!codeInput || codeInput === appliedCode}
+                className="rounded-lg border border-line-strong px-3 py-2 text-[0.8rem] font-semibold text-ink-muted transition-colors hover:text-ink disabled:opacity-40"
+              >
+                {appliedCode && appliedCode === codeInput ? "Applied" : "Apply"}
+              </button>
             </div>
           )}
         </div>

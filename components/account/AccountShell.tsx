@@ -12,6 +12,9 @@ import {
   Store,
   LogOut,
   Loader2,
+  MessageSquare,
+  Bell,
+  Handshake,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Container } from "@/components/ui/Container";
@@ -20,6 +23,9 @@ import { cn } from "@/lib/utils/cn";
 const NAV = [
   { href: "/account", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/account/library", label: "Library", icon: Library },
+  { href: "/account/hires", label: "Hires", icon: Handshake },
+  { href: "/account/messages", label: "Messages", icon: MessageSquare },
+  { href: "/account/notifications", label: "Notifications", icon: Bell },
   { href: "/account/orders", label: "Orders", icon: Receipt },
   { href: "/account/credits", label: "Credits", icon: CreditCard },
   { href: "/account/billing", label: "Billing", icon: CreditCard },

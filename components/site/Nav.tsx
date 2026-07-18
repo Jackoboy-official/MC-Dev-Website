@@ -12,6 +12,7 @@ import { BrowseMenu } from "./nav/BrowseMenu";
 import { SearchOverlay } from "./nav/SearchOverlay";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { AccountMenu } from "./nav/AccountMenu";
+import { NotificationBell } from "./nav/NotificationBell";
 import { CartButton } from "./nav/CartButton";
 
 const LINKS = [
@@ -167,7 +168,10 @@ export function Nav() {
               <CartButton />
 
               {user ? (
-                <AccountMenu />
+                <>
+                  <NotificationBell />
+                  <AccountMenu />
+                </>
               ) : (
                 <>
                   <Link

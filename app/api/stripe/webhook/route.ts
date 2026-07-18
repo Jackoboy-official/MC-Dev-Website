@@ -115,9 +115,41 @@ async function handleCheckoutCompleted(db: Firestore, session: Stripe.Checkout.S
     return;
   }
 
+  if (metadata.type === "escrow") {
+    // Buyer funded a service job — money is now HELD by the platform.
+    const serviceId = metadata.serviceId;
+    const creatorId = metadata.creatorId;
+    const [svc, buyer, creator] = await Promise.all([
+      db.collection("services").doc(serviceId).get(),
+      db.collection("users").doc(uid).get(),
+      db.collection("users").doc(creatorId).get(),
+    ]);
+    await db.collection("escrow_orders").add({
+      buyerId: uid,
+      buyerName: buyer.data()?.name || buyer.data()?.username || "",
+      creatorId,
+      creatorName: creator.data()?.name || creator.data()?.username || "",
+      serviceId,
+      serviceName: svc.data()?.title || svc.data()?.name || "Service",
+      amount: (session.amount_total || 0) / 100,
+      status: "funded",
+      stripePaymentIntentId:
+        typeof session.payment_intent === "string" ? session.payment_intent : "",
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return;
+  }
+
   if (metadata.type === "listing") {
     const items: { collection: string; id: string }[] = JSON.parse(metadata.items || "[]");
     const sellerId = metadata.sellerId;
+    // Count a discount-code use on a completed purchase.
+    if (metadata.discountId) {
+      db.collection("discount_codes")
+        .doc(metadata.discountId)
+        .update({ uses: FieldValue.increment(1) })
+        .catch(() => {});
+    }
     const orderId = "MC-" + Date.now().toString(36).toUpperCase();
     const total = (session.amount_total || 0) / 100;
     const dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });

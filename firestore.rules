@@ -146,7 +146,10 @@ service cloud.firestore {
         resource.data.sellerId == request.auth.uid ||
         isAdmin()
       );
-      allow create: if isAuthenticated();
+      // Orders are written server-side via the Admin SDK (Stripe webhook /
+      // claim-free), which bypasses rules; a client may only ever create its
+      // OWN order, never one attributed to someone else.
+      allow create: if isAuthenticated() && request.resource.data.buyerId == request.auth.uid;
       allow update: if isAuthenticated() && (
         resource.data.buyerId == request.auth.uid ||
         resource.data.sellerId == request.auth.uid ||
@@ -170,10 +173,30 @@ service cloud.firestore {
       );
     }
 
+    // ── Follows (buyers following creators) ──
+    match /follows/{followId} {
+      allow read: if true; // follower counts are public
+      allow create: if isAuthenticated() && request.resource.data.followerId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.followerId == request.auth.uid;
+    }
+
+    // ── Escrow orders (services). All money moves go through the Admin SDK
+    // (Stripe webhook creates, /api/escrow releases/refunds) — clients read
+    // only their own; no client writes touch held funds.
+    match /escrow_orders/{escrowId} {
+      allow read: if isAuthenticated() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow write: if false;
+    }
+
     // ── Reports ──
     match /reports/{reportId} {
       allow read: if isAdmin() || isModerator();
-      allow create: if isAuthenticated();
+      // A reporter may only file under their own id (no forging attribution).
+      allow create: if isAuthenticated() && request.resource.data.reporterId == request.auth.uid;
       allow update: if isAdmin() || isModerator();
       allow delete: if isAdmin();
     }
@@ -251,16 +274,53 @@ service cloud.firestore {
       allow update, delete: if isAdmin() || resource.data.creatorId == request.auth.uid;
     }
 
+    // ── Ad Engine campaigns ──
+    // Created via the API (Admin SDK) after an atomic credit charge; direct
+    // client creates must still be pending_review and owned. Serving,
+    // impression/click counters, and refunds all go through the Admin SDK.
+    match /ad_campaigns/{docId} {
+      allow read: if isAuthenticated() && (
+        resource.data.creatorId == request.auth.uid || isAdmin()
+      );
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorId == request.auth.uid &&
+        request.resource.data.status == 'pending_review';
+      // Owner may only pause/resume their own campaign; everything else is admin.
+      allow update: if isAdmin() || (
+        resource.data.creatorId == request.auth.uid &&
+        onlyAffects(['status', 'updatedAt']) &&
+        request.resource.data.status in ['active', 'paused']
+      );
+      allow delete: if isAdmin();
+    }
+
     // ── Contact form submissions ──
     match /contact_messages/{docId} {
       allow read: if isAdmin();
       allow create: if true;
     }
 
+    // ── Discount codes. Validation + use-counting happen server-side (Admin
+    // SDK); the creator manages their own via /api/discounts. ──
+    match /discount_codes/{docId} {
+      allow read: if isAuthenticated() && (resource.data.creatorId == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // ── Custom domains. Public read so the edge proxy can resolve a custom
+    // host → storefront; writes only via /api/domains (Admin SDK, after DNS
+    // verification). ──
+    match /domains/{host} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // ── Trust-badge verification requests ──
     match /verification_requests/{docId} {
       allow read: if isAdmin();
-      allow create: if isAuthenticated();
+      // A creator may only request verification for their own account.
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
     }
 
     // ── DMCA takedown requests ──

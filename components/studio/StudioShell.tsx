@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Receipt, Wallet, Store, Loader2, TrendingUp, MailQuestion, MessagesSquare } from "lucide-react";
+import { LayoutDashboard, Package, Receipt, Wallet, Store, Loader2, TrendingUp, MailQuestion, MessagesSquare, Megaphone, Handshake, Tag, CalendarDays, Globe } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/utils/cn";
@@ -12,9 +12,14 @@ const NAV = [
   { href: "/studio", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/studio/listings", label: "Listings", icon: Package },
   { href: "/studio/orders", label: "Orders", icon: Receipt },
+  { href: "/studio/jobs", label: "Jobs", icon: Handshake },
+  { href: "/studio/calendar", label: "Calendar", icon: CalendarDays },
   { href: "/studio/quotes", label: "Quotes", icon: MailQuestion },
   { href: "/studio/posts", label: "Posts", icon: MessagesSquare },
+  { href: "/studio/discounts", label: "Discounts", icon: Tag },
+  { href: "/studio/promote", label: "Promote", icon: Megaphone },
   { href: "/studio/analytics", label: "Analytics", icon: TrendingUp },
+  { href: "/studio/domains", label: "Domain & team", icon: Globe },
   { href: "/studio/earnings", label: "Earnings", icon: Wallet },
 ];
 

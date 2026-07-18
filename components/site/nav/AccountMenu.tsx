@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, Library, Store, Settings, LogOut, Package } from "lucide-react";
+import { LayoutDashboard, Library, Store, Settings, LogOut, Package, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { isAdminUser } from "@/lib/data/types";
 
 function initials(s: string): string {
   return s.trim().slice(0, 2).toUpperCase();
@@ -36,6 +37,7 @@ export function AccountMenu() {
     { href: "/studio", label: "Creator studio", icon: Package },
     { href: "/account/settings", label: "Settings", icon: Settings },
     ...(handle ? [{ href: `/@${handle}`, label: "Your storefront", icon: Store }] : []),
+    ...(profile && isAdminUser(profile) ? [{ href: "/admin", label: "Admin", icon: ShieldCheck }] : []),
   ];
 
   return (

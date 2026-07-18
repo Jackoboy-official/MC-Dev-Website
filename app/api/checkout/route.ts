@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getStripe, CENTS_PER_CREDIT, TYPE_TO_COLLECTION } from "@/lib/stripe/server";
+import { validateDiscount, applyDiscountCents } from "@/lib/data/discounts";
 import { adminDb } from "@/lib/firebase/admin";
 import { verifyFirebaseIdToken } from "@/lib/firebase/auth-edge";
 
@@ -22,7 +23,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "You must be signed in to check out." }, { status: 401 });
   }
 
-  let body: { type?: string; items?: { id: string; type: string }[]; creditAmount?: number };
+  let body: {
+    type?: string;
+    items?: { id: string; type: string }[];
+    creditAmount?: number;
+    serviceId?: string;
+    discountCode?: string;
+  };
   try {
     body = await req.json();
   } catch {
@@ -35,6 +42,47 @@ export async function POST(req: NextRequest) {
   const returnUrl = `${origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`;
 
   try {
+    // ── Escrow funding for a service (held, NOT transferred on payment) ──
+    if (body.type === "escrow") {
+      const serviceId = body.serviceId;
+      if (!serviceId) return NextResponse.json({ error: "Missing service." }, { status: 400 });
+      const snap = await db.collection("services").doc(serviceId).get();
+      if (!snap.exists) return NextResponse.json({ error: "Service not found." }, { status: 404 });
+      const svc = snap.data()!;
+      const amountCents = Math.round((svc.price || 0) * 100);
+      if (amountCents <= 0) {
+        return NextResponse.json({ error: "This service can't be hired with escrow." }, { status: 400 });
+      }
+      if (svc.creatorId === token.uid) {
+        return NextResponse.json({ error: "You can't hire yourself." }, { status: 400 });
+      }
+      const session = await stripe.checkout.sessions.create({
+        ui_mode: "embedded_page",
+        mode: "payment",
+        customer_email: token.email,
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              product_data: { name: `Escrow: ${svc.title || svc.name || "Service"}` },
+              unit_amount: amountCents,
+            },
+            quantity: 1,
+          },
+        ],
+        // No transfer_data — the platform HOLDS the funds until the buyer
+        // approves the delivered work (then /api/escrow releases them).
+        metadata: {
+          type: "escrow",
+          uid: token.uid,
+          serviceId,
+          creatorId: svc.creatorId ?? "",
+        },
+        return_url: returnUrl,
+      });
+      return NextResponse.json({ clientSecret: session.client_secret });
+    }
+
     if (body.type === "credits") {
       const creditAmount = Number(body.creditAmount);
       if (!creditAmount || creditAmount <= 0) {
@@ -103,6 +151,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // ── Optional discount code (validated server-side against this seller) ──
+    let discountId: string | null = null;
+    if (body.discountCode) {
+      const result = await validateDiscount(body.discountCode, sellerId!);
+      if ("error" in result) {
+        return NextResponse.json({ error: result.error }, { status: 400 });
+      }
+      discountId = result.code.id;
+      for (const item of resolved) {
+        item.priceCents = applyDiscountCents(item.priceCents, result.code);
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       ui_mode: "embedded_page",
       mode: "payment",
@@ -122,6 +183,7 @@ export async function POST(req: NextRequest) {
         uid: token.uid,
         sellerId: sellerId!,
         items: JSON.stringify(resolved.map((i) => ({ collection: i.collection, id: i.id }))),
+        ...(discountId ? { discountId } : {}),
       },
       return_url: returnUrl,
     });

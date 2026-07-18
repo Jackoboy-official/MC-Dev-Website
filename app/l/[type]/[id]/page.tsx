@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Star, Download, ChevronRight, MessagesSquare, ShieldCheck, Flag } from "lucide-react";
+import { Star, Download, ChevronRight, MessagesSquare, ShieldCheck } from "lucide-react";
 import { getListing, type ListingType } from "@/lib/data/listings";
 import { getReviews } from "@/lib/data/reviews";
+import { edgeGetDoc } from "@/lib/firebase/edge";
+import { verificationTier, type UserDoc } from "@/lib/data/types";
 import { Container } from "@/components/ui/Container";
 import { PriceTag } from "@/components/ui/PriceTag";
+import { TierBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Gallery } from "@/components/marketplace/Gallery";
 import { LISTING_TYPE_META } from "@/components/marketplace/listingTypeMeta";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
 import { RequestQuoteButton } from "@/components/marketplace/RequestQuoteButton";
+import { ReportButton } from "@/components/marketplace/ReportButton";
+import { ReviewForm } from "@/components/marketplace/ReviewForm";
+import { BookingWidget } from "@/components/marketplace/BookingWidget";
+import { getCreatorSlots } from "@/lib/data/booking";
 
 const VALID_TYPES: ListingType[] = ["plugin", "mod", "model", "mix", "service"];
 const CATEGORY_HREF: Record<ListingType, string> = {
@@ -53,6 +60,18 @@ export default async function ListingPage({
   if (!listing) notFound();
 
   const reviews = await getReviews(listing.id);
+
+  // Creator verification tier (for the earned trust badge in the creator rail).
+  const creator = listing.creatorId
+    ? await edgeGetDoc<UserDoc>(`users/${listing.creatorId}`).catch(() => null)
+    : null;
+
+  // Open booking slots (services only).
+  const slots =
+    type === "service" && listing.creatorId
+      ? await getCreatorSlots(listing.creatorId).catch(() => [])
+      : [];
+  const creatorTier = creator ? verificationTier(creator) : null;
   const meta = LISTING_TYPE_META[listing.type];
   const Icon = meta.icon;
   const isService = listing.type === "service";
@@ -118,6 +137,9 @@ export default async function ListingPage({
           {/* Reviews */}
           <section className="mt-8 border-t border-line pt-8">
             <h2 className="mb-5 font-display text-xl font-bold text-ink">Reviews</h2>
+            <div className="mb-6">
+              <ReviewForm type={listing.type} listingId={listing.id} />
+            </div>
             {reviews.length === 0 ? (
               <EmptyState
                 icon={MessagesSquare}
@@ -185,6 +207,18 @@ export default async function ListingPage({
             <p className="mt-3 text-center text-[0.78rem] text-ink-faint">
               {listing.price > 0 ? "Instant delivery to your library." : "Yours instantly — free."}
             </p>
+            {isService && listing.price > 0 && (
+              <Link
+                href={`/hire/${listing.id}`}
+                className="mt-3 flex items-center justify-center gap-2 rounded-full bg-grove-500 px-6 py-3 text-[0.92rem] font-bold text-white transition-colors hover:bg-grove-400"
+              >
+                <ShieldCheck size={16} aria-hidden />
+                Hire with escrow
+              </Link>
+            )}
+            {isService && listing.creatorId && slots.length > 0 && (
+              <BookingWidget creatorId={listing.creatorId} slots={slots} />
+            )}
             {isService && (
               <RequestQuoteButton serviceId={listing.id} serviceName={listing.name} creatorId={listing.creatorId} href={listing.href} />
             )}
@@ -199,7 +233,11 @@ export default async function ListingPage({
                   <p className="truncate text-[0.9rem] font-semibold text-ink">
                     {listing.creatorName}
                   </p>
-                  <p className="text-[0.78rem] text-ink-muted">Creator</p>
+                  {creatorTier ? (
+                    <div className="mt-1"><TierBadge tier={creatorTier} /></div>
+                  ) : (
+                    <p className="text-[0.78rem] text-ink-muted">Creator</p>
+                  )}
                 </div>
               </div>
             )}
@@ -223,13 +261,12 @@ export default async function ListingPage({
             )}
           </div>
 
-          <Link
-            href="/dmca"
-            className="mt-4 flex items-center justify-center gap-1.5 text-[0.78rem] text-ink-faint transition-colors hover:text-ink-muted"
-          >
-            <Flag size={12} aria-hidden />
-            Report this listing
-          </Link>
+          <ReportButton
+            targetId={listing.id}
+            targetName={listing.name}
+            targetType="listing"
+            creatorId={listing.creatorId}
+          />
         </aside>
       </div>
     </Container>
