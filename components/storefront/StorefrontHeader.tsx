@@ -1,7 +1,10 @@
 import Image from "next/image";
 import { MapPin, BadgeCheck, Package } from "lucide-react";
 import type { UserDoc, StorefrontConfig } from "@/lib/data/types";
+import { verificationTier } from "@/lib/data/types";
+import { TierBadge } from "@/components/ui/Badge";
 import { ShareButton } from "./ShareButton";
+import { FollowButton } from "./FollowButton";
 
 function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase();
@@ -16,15 +19,24 @@ export function StorefrontHeader({
   profile,
   handle,
   listingCount,
+  creatorId,
+  following,
+  followerCount,
+  isSelf,
 }: {
   profile: UserDoc;
   handle: string;
   listingCount: number;
+  creatorId: string;
+  following: boolean;
+  followerCount: number;
+  isSelf: boolean;
 }) {
   const sf: StorefrontConfig = profile.storefront ?? {};
   const name = profile.name || profile.displayName || handle;
   const avatar = profile.avatar;
   const headline = sf.headline || profile.bio;
+  const tier = verificationTier(profile);
 
   return (
     <header>
@@ -62,6 +74,12 @@ export function StorefrontHeader({
         </h1>
         <p className="mt-1 font-mono text-[0.9rem] text-ink-muted">@{handle}</p>
 
+        {tier && (
+          <div className="mt-3">
+            <TierBadge tier={tier} />
+          </div>
+        )}
+
         {headline && (
           <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-ink-muted">{headline}</p>
         )}
@@ -72,6 +90,12 @@ export function StorefrontHeader({
             <strong className="text-ink">{listingCount}</strong>{" "}
             {listingCount === 1 ? "listing" : "listings"}
           </span>
+          {followerCount > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <strong className="text-ink">{followerCount}</strong>{" "}
+              {followerCount === 1 ? "follower" : "followers"}
+            </span>
+          )}
           {sf.location && (
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={14} aria-hidden />
@@ -90,6 +114,20 @@ export function StorefrontHeader({
               style={{ backgroundColor: "var(--sf-accent)" }}
             >
               {sf.ctaLabel || "Work with me"}
+            </a>
+          )}
+          <FollowButton
+            creatorId={creatorId}
+            initialFollowing={following}
+            initialCount={followerCount}
+            isSelf={isSelf}
+          />
+          {!isSelf && (
+            <a
+              href={`/account/messages?to=${creatorId}`}
+              className="inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[0.9rem] font-bold text-ink transition-colors hover:border-grove-500 hover:text-grove-300"
+            >
+              Message
             </a>
           )}
           <ShareButton handle={handle} />

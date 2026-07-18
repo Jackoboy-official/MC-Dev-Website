@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/site/Prose";
 import { TierBadge, type Tier } from "@/components/ui/Badge";
+import { VerificationApply } from "@/components/site/VerificationApply";
 
 export const metadata: Metadata = {
   title: "Verification",
@@ -56,6 +57,8 @@ export default function VerificationPage() {
           Tiers can be reviewed or revoked if a creator&apos;s standing changes. This keeps every
           badge meaningful — a signal buyers can rely on, not a sticker anyone can buy.
         </p>
+
+        <VerificationApply />
       </div>
     </Container>
   );

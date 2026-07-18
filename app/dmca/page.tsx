@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Prose, PageHeader, ProseSection } from "@/components/site/Prose";
-import { Button } from "@/components/ui/Button";
+import { DmcaForm } from "@/components/site/DmcaForm";
 
 export const metadata: Metadata = {
   title: "DMCA & Copyright",
@@ -39,11 +39,10 @@ export default function DmcaPage() {
         </p>
       </ProseSection>
 
-      <div className="mt-8">
-        <Button href="/contact" size="md" className="rounded-full">
-          File a report
-        </Button>
-      </div>
+      <ProseSection heading="File a takedown notice">
+        <p>Submit the details below. Every valid notice is reviewed by our team.</p>
+      </ProseSection>
+      <DmcaForm />
     </Prose>
   );
 }

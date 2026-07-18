@@ -33,9 +33,12 @@ service firebase.storage {
                    && request.resource.contentType.matches('image/.*');
     }
 
-    // Product downloadable files (plugin .jar, etc. — not images)
+    // Product downloadable files (plugin .jar, etc. — not images).
+    // NO public read: paid files are delivered only through the ownership-gated
+    // /api/download route, which mints a short-lived signed URL. A public read
+    // here would let anyone with the path bypass purchase.
     match /products/{productId}/files/{allPaths=**} {
-      allow read: if true;
+      allow read: if false;
       allow write: if request.auth != null
                    && request.resource.size < 50 * 1024 * 1024;
     }

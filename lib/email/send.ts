@@ -1,4 +1,16 @@
 import "server-only";
+import { adminDb } from "@/lib/firebase/admin";
+
+/** Best-effort lookup of a user's email by uid (from their profile doc). */
+export async function emailForUid(uid?: string): Promise<string | null> {
+  if (!uid) return null;
+  try {
+    const snap = await adminDb().collection("users").doc(uid).get();
+    return (snap.data()?.email as string) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Minimal transactional email via Resend's REST API (no SDK dependency; works
@@ -22,6 +34,47 @@ export async function sendEmail(opts: {
   } catch {
     /* email is best-effort — never block the caller */
   }
+}
+
+/** Wrapper: brand-consistent shell around body HTML. */
+function shell(heading: string, bodyHtml: string, cta?: { label: string; href: string }): string {
+  const button = cta
+    ? `<a href="${cta.href}" style="display:inline-block;margin-top:8px;background:#1A8049;color:#fff;text-decoration:none;padding:10px 18px;border-radius:9999px;font-weight:600">${cta.label}</a>`
+    : "";
+  return `<div style="font-family:sans-serif;max-width:520px;margin:0 auto">
+    <h1 style="color:#1A8049;font-size:20px">${heading}</h1>
+    ${bodyHtml}
+    ${button}
+    <p style="color:#999;font-size:12px;margin-top:24px">MC Dev Store · the zero-fee Minecraft marketplace</p>
+  </div>`;
+}
+
+/** A creator's listing was approved (now live) or rejected. */
+export function moderationDecisionHtml(listingName: string, approved: boolean, reason?: string): string {
+  if (approved) {
+    return shell(
+      "Your listing is live 🎉",
+      `<p style="color:#555"><strong>${listingName}</strong> passed review and is now on the marketplace for buyers to find.</p>`,
+      { label: "View it in your studio", href: "https://mcdev.store/studio/listings" },
+    );
+  }
+  return shell(
+    "About your listing",
+    `<p style="color:#555"><strong>${listingName}</strong> wasn't approved for the marketplace.${
+      reason ? ` <br/><br/>Reason: ${reason}` : ""
+    }<br/><br/>You can update it and resubmit from your studio.</p>`,
+    { label: "Open your studio", href: "https://mcdev.store/studio/listings" },
+  );
+}
+
+/** A creator was granted a verification tier. */
+export function verificationGrantedHtml(tier: string): string {
+  const label = tier.charAt(0).toUpperCase() + tier.slice(1);
+  return shell(
+    `You're now ${label} verified`,
+    `<p style="color:#555">Your account earned the <strong>${label}</strong> trust tier. The badge now shows on your storefront and listings — a signal buyers can rely on.</p>`,
+    { label: "See your storefront", href: "https://mcdev.store/account" },
+  );
 }
 
 /** Simple branded order-receipt HTML. */
