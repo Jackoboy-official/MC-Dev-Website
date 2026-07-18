@@ -21,7 +21,7 @@ export default function CartPage() {
         <EmptyState
           icon={ShoppingCart}
           title="Your cart is empty"
-          body="Find a plugin, mod, model, or modpack you love and it'll land here, ready to check out."
+          body="Find a plugin, mod, model, or asset you love and it'll land here, ready to check out."
           action={{ label: "Browse the marketplace", href: "/browse" }}
         />
       </Container>

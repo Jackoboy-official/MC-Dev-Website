@@ -9,7 +9,7 @@ import { CategoryTabs } from "@/components/marketplace/CategoryTabs";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search Minecraft plugins, mods, models, modpacks, and creators.",
+  description: "Search Minecraft plugins, mods, models, assets, and creators.",
 };
 
 export default async function SearchPage({
@@ -65,7 +65,7 @@ export default async function SearchPage({
         <EmptyState
           icon={SearchX}
           title="Search the marketplace"
-          body="Find plugins, mods, models, modpacks, and developers by name, tag, or creator."
+          body="Find plugins, mods, models, assets, and developers by name, tag, or creator."
           action={{ label: "Browse everything", href: "/browse" }}
         />
       )}

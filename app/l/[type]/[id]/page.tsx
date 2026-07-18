@@ -19,12 +19,13 @@ import { ReviewForm } from "@/components/marketplace/ReviewForm";
 import { BookingWidget } from "@/components/marketplace/BookingWidget";
 import { getCreatorSlots } from "@/lib/data/booking";
 
-const VALID_TYPES: ListingType[] = ["plugin", "mod", "model", "mix", "service"];
+const VALID_TYPES: ListingType[] = ["plugin", "mod", "model", "asset", "mix", "service"];
 const CATEGORY_HREF: Record<ListingType, string> = {
   plugin: "/browse/plugins",
   mod: "/browse/mods",
   model: "/browse/models",
-  mix: "/browse/mixes",
+  asset: "/browse/assets",
+  mix: "/browse",
   service: "/browse/services",
 };
 
@@ -223,24 +224,48 @@ export default async function ListingPage({
               <RequestQuoteButton serviceId={listing.id} serviceName={listing.name} creatorId={listing.creatorId} href={listing.href} />
             )}
 
-            {/* Creator */}
-            {listing.creatorName && (
-              <div className="mt-6 flex items-center gap-3 border-t border-line pt-6">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-grove-800 font-display text-[0.85rem] font-bold text-lime">
-                  {initials(listing.creatorName)}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[0.9rem] font-semibold text-ink">
-                    {listing.creatorName}
-                  </p>
-                  {creatorTier ? (
-                    <div className="mt-1"><TierBadge tier={creatorTier} /></div>
-                  ) : (
-                    <p className="text-[0.78rem] text-ink-muted">Creator</p>
-                  )}
+            {/* Creator — links through to their storefront when they have one */}
+            {listing.creatorName &&
+              (creator?.username ? (
+                <Link
+                  href={`/@${creator.username}`}
+                  className="group mt-6 flex items-center gap-3 border-t border-line pt-6"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-grove-800 font-display text-[0.85rem] font-bold text-lime">
+                    {initials(listing.creatorName)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[0.9rem] font-semibold text-ink transition-colors group-hover:text-lime">
+                      {listing.creatorName}
+                    </p>
+                    {creatorTier ? (
+                      <div className="mt-1"><TierBadge tier={creatorTier} /></div>
+                    ) : (
+                      <p className="text-[0.78rem] text-ink-muted">Creator</p>
+                    )}
+                  </div>
+                  <span className="ml-auto inline-flex items-center gap-1 text-[0.78rem] font-medium text-ink-faint transition-colors group-hover:text-ink">
+                    Storefront
+                    <ChevronRight size={14} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ) : (
+                <div className="mt-6 flex items-center gap-3 border-t border-line pt-6">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-grove-800 font-display text-[0.85rem] font-bold text-lime">
+                    {initials(listing.creatorName)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[0.9rem] font-semibold text-ink">
+                      {listing.creatorName}
+                    </p>
+                    {creatorTier ? (
+                      <div className="mt-1"><TierBadge tier={creatorTier} /></div>
+                    ) : (
+                      <p className="text-[0.78rem] text-ink-muted">Creator</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
 
             {/* Stats */}
             {((listing.downloads ?? 0) > 0 || (listing.reviewCount ?? 0) > 0) && (

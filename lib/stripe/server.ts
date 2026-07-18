@@ -27,6 +27,7 @@ export const CENTS_PER_CREDIT = 100;
 export const TYPE_TO_COLLECTION: Record<string, string> = {
   plugin: "products",
   mod: "products",
+  asset: "products",
   service: "services",
   mix: "mixes",
   model: "models",

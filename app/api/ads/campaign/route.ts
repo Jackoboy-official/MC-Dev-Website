@@ -71,8 +71,8 @@ export async function POST(req: NextRequest) {
     const campaignRef = db.collection("ad_campaigns").doc();
     const type =
       collection === "products"
-        ? listing?.type === "mod"
-          ? "mod"
+        ? listing?.type === "mod" || listing?.type === "asset"
+          ? listing.type
           : "plugin"
         : collection === "models"
           ? "model"

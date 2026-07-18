@@ -11,6 +11,7 @@ const TYPE_LABEL: Record<string, string> = {
   plugin: "Plugin",
   mod: "Mod",
   model: "3D Model",
+  asset: "Asset",
   mix: "Modpack",
   service: "Service",
 };

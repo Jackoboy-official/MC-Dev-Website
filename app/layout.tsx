@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s · MC Dev Store",
   },
   description:
-    "Buy and sell Minecraft plugins, mods, 3D models, and modpacks — and hire verified developers. Creators keep 100% of every sale. Zero platform fees, forever.",
+    "Buy and sell Minecraft plugins, mods, 3D models, and assets — and hire verified developers. Creators keep 100% of every sale. Zero platform fees, forever.",
   openGraph: {
     type: "website",
     siteName: "MC Dev Store",

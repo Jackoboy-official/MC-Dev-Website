@@ -35,7 +35,7 @@ export default async function HomePage() {
               <span className="text-lime">Keep it.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted">
-              The marketplace for Minecraft plugins, mods, models, and modpacks — and the developers
+              The marketplace for Minecraft plugins, mods, models, and assets — and the developers
               who make them. Buy safe, compatible work, or sell your own with{" "}
               <strong className="font-semibold text-ink">zero platform fees, forever.</strong>
             </p>

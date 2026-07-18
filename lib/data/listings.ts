@@ -8,7 +8,7 @@ import { edgeRunQuery, edgeGetDoc, type WithId } from "@/lib/firebase/edge";
  * that's the honest state, never filler.
  */
 
-export type ListingType = "plugin" | "mod" | "model" | "mix" | "service";
+export type ListingType = "plugin" | "mod" | "model" | "asset" | "mix" | "service";
 
 export interface Listing {
   id: string;
@@ -61,7 +61,6 @@ interface RawListing {
 const SOURCES: { collection: string; defaultType: ListingType }[] = [
   { collection: "products", defaultType: "plugin" },
   { collection: "models", defaultType: "model" },
-  { collection: "mixes", defaultType: "mix" },
   { collection: "services", defaultType: "service" },
 ];
 
@@ -70,6 +69,7 @@ export const TYPE_TO_COLLECTION: Record<ListingType, string> = {
   plugin: "products",
   mod: "products",
   model: "models",
+  asset: "products",
   mix: "mixes",
   service: "services",
 };
@@ -78,6 +78,7 @@ function resolveType(raw: RawListing, fallback: ListingType): ListingType {
   const t = (raw.type ?? raw.category ?? "").toString().toLowerCase();
   if (t === "mod" || t === "mods") return "mod";
   if (t === "plugin" || t === "plugins") return "plugin";
+  if (t === "asset" || t === "assets") return "asset";
   return fallback;
 }
 

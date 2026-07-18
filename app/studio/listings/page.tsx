@@ -40,7 +40,7 @@ export default function StudioListingsPage() {
           <EmptyState
             icon={Package}
             title="No listings yet"
-            body="Publish your first plugin, mod, model, modpack, or service — and keep every cent."
+            body="Publish your first plugin, mod, model, asset, or service — and keep every cent."
             action={{ label: "Create a listing", href: "/studio/listings/new" }}
           />
         ) : (

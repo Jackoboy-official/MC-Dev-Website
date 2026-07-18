@@ -21,7 +21,6 @@ export interface MyListing {
 const SOURCES: { collection: string; fallback: ListingType }[] = [
   { collection: "products", fallback: "plugin" },
   { collection: "models", fallback: "model" },
-  { collection: "mixes", fallback: "mix" },
   { collection: "services", fallback: "service" },
 ];
 
@@ -50,7 +49,12 @@ export function useMyListings() {
         (snap) => {
           byCollection[s.collection] = snap.docs.map((d) => {
             const data = d.data();
-            const t = s.collection === "products" ? (data.type === "mod" ? "mod" : "plugin") : s.fallback;
+            const t =
+              s.collection === "products"
+                ? data.type === "mod" || data.type === "asset"
+                  ? data.type
+                  : "plugin"
+                : s.fallback;
             return {
               id: d.id,
               collection: s.collection,

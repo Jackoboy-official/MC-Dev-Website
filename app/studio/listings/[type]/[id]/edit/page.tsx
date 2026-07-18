@@ -11,6 +11,7 @@ const TYPE_TO_COLLECTION: Record<string, string> = {
   plugin: "products",
   mod: "products",
   model: "models",
+  asset: "products",
   mix: "mixes",
   service: "services",
 };

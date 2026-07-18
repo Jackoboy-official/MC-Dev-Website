@@ -53,7 +53,7 @@ export default function StudioDashboard() {
         <div className="mt-8 rounded-3xl border border-dashed border-line p-10 text-center">
           <h2 className="font-display text-lg font-semibold text-ink">Publish your first listing</h2>
           <p className="mx-auto mt-2 max-w-sm text-[0.92rem] text-ink-muted">
-            List a plugin, mod, model, or modpack — or offer a service. You keep 100% of every sale.
+            List a plugin, mod, model, or asset — or offer a service. You keep 100% of every sale.
           </p>
           <Link
             href="/studio/listings/new"

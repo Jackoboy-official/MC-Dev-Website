@@ -1,10 +1,9 @@
-import { Puzzle, Boxes, Shapes, Layers, Wrench, type LucideIcon } from "lucide-react";
+import { Puzzle, Boxes, Shapes, Package, Wrench, type LucideIcon } from "lucide-react";
 import type { ListingType } from "./listings";
 
 /**
  * The marketplace's top-level categories. Plain-language names/descriptions —
  * these pages are for buyers (server owners, players), not just developers.
- * `mixes` keeps the platform's term but is described as modpacks for clarity.
  * Shared by the nav's Browse menu and the browse/search surfaces.
  */
 export interface Category {
@@ -38,11 +37,11 @@ export const CATEGORIES: Category[] = [
     icon: Shapes,
   },
   {
-    slug: "mixes",
-    name: "Modpacks",
-    blurb: "Ready-to-play curated bundles",
-    href: "/browse/mixes",
-    icon: Layers,
+    slug: "assets",
+    name: "Assets",
+    blurb: "Worlds, schematics, setups & more",
+    href: "/browse/assets",
+    icon: Package,
   },
   {
     slug: "services",
@@ -58,7 +57,7 @@ export const CATEGORY_TYPE: Record<string, ListingType> = {
   plugins: "plugin",
   mods: "mod",
   models: "model",
-  mixes: "mix",
+  assets: "asset",
   services: "service",
 };
 

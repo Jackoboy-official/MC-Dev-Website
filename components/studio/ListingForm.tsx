@@ -17,7 +17,7 @@ const TYPES: { value: ListingType; label: string }[] = [
   { value: "plugin", label: "Plugin" },
   { value: "mod", label: "Mod" },
   { value: "model", label: "3D Model" },
-  { value: "mix", label: "Modpack" },
+  { value: "asset", label: "Asset (world, schematic, setup…)" },
   { value: "service", label: "Service" },
 ];
 
@@ -25,6 +25,7 @@ const TYPE_TO_COLLECTION: Record<ListingType, string> = {
   plugin: "products",
   mod: "products",
   model: "models",
+  asset: "products",
   mix: "mixes",
   service: "services",
 };

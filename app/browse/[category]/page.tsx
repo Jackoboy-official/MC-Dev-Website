@@ -8,7 +8,7 @@ const DESCRIPTIONS: Record<string, string> = {
   plugins: "Add features, minigames, and moderation tools to your server.",
   mods: "Change how the game plays — new content, mechanics, and worlds.",
   models: "Custom mobs, items, blocks, and animations for your world.",
-  mixes: "Ready-to-play modpacks, curated and configured to just work.",
+  assets: "Worlds, schematics, server setups, art, and everything in between.",
   services: "Hire a verified developer for custom work, under escrow.",
 };
 
