@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { Search, SearchX } from "lucide-react";
-import { searchListings } from "@/lib/data/listings";
+import { Search, SearchX, PackageOpen } from "lucide-react";
+import {
+  applyBrowseParams,
+  computeFacets,
+  searchListings,
+} from "@/lib/data/listings";
 import { Container } from "@/components/ui/Container";
-import { ListingGrid } from "@/components/marketplace/ListingGrid";
-import { PromotedSlot } from "@/components/marketplace/PromotedSlot";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { CategoryTabs } from "@/components/marketplace/CategoryTabs";
+import { FilterSidebar } from "@/components/marketplace/FilterSidebar";
+import { BrowseToolbar } from "@/components/marketplace/BrowseToolbar";
+import { ListingRow } from "@/components/marketplace/ListingRow";
+import { PromotedSlot } from "@/components/marketplace/PromotedSlot";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -15,15 +20,22 @@ export const metadata: Metadata = {
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; sort?: string; price?: string; version?: string; loader?: string }>;
 }) {
-  const { q } = await searchParams;
-  const query = (q ?? "").trim();
-  const results = query ? await searchListings(query) : [];
+  const sp = await searchParams;
+  const query = (sp.q ?? "").trim();
+  const matches = query ? await searchListings(query) : [];
+  const results = applyBrowseParams(matches, {
+    sort: sp.sort,
+    price: sp.price,
+    version: sp.version,
+    loader: sp.loader,
+  });
+  const facets = computeFacets(matches);
 
   return (
     <Container className="py-10 md:py-14">
-      <form action="/search" className="mb-7">
+      <form action="/search" className="mb-8">
         <div className="flex items-center gap-3 rounded-2xl border border-line-strong bg-surface px-4 focus-within:border-grove-500">
           <Search size={20} className="shrink-0 text-ink-muted" aria-hidden />
           <input
@@ -39,28 +51,37 @@ export default async function SearchPage({
         </div>
       </form>
 
-      <div className="mb-6">
-        <CategoryTabs activeSlug={null} />
-      </div>
-
       {query ? (
-        <>
-          <p className="mb-6 text-[0.9rem] text-ink-muted">
-            {results.length} {results.length === 1 ? "result" : "results"} for{" "}
-            <span className="font-semibold text-ink">“{query}”</span>
-          </p>
-          <div className="mb-6 empty:mb-0">
-            <PromotedSlot placement="search" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <FilterSidebar activeSlug={null} versions={facets.versions} loaders={facets.loaders} />
+          </aside>
+
+          <div className="min-w-0">
+            <div className="mb-5">
+              <BrowseToolbar total={results.length} showSearch={false} />
+            </div>
+
+            <div className="mb-4 empty:mb-0">
+              <PromotedSlot placement="search" />
+            </div>
+
+            {results.length === 0 ? (
+              <EmptyState
+                icon={PackageOpen}
+                title="No matches yet"
+                body={`Nothing matches “${query}” right now. Try a broader term, or browse by category.`}
+                action={{ label: "Browse everything", href: "/browse" }}
+              />
+            ) : (
+              <div className="flex flex-col gap-3">
+                {results.map((l) => (
+                  <ListingRow key={`${l.collection}-${l.id}`} listing={l} />
+                ))}
+              </div>
+            )}
           </div>
-          <ListingGrid
-            listings={results}
-            empty={{
-              title: "No matches yet",
-              body: `Nothing matches “${query}” right now. Try a broader term, or browse by category above.`,
-              action: { label: "Browse everything", href: "/browse" },
-            }}
-          />
-        </>
+        </div>
       ) : (
         <EmptyState
           icon={SearchX}

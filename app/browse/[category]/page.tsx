@@ -32,7 +32,7 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ category: string }>;
-  searchParams: Promise<{ sort?: string; price?: string }>;
+  searchParams: Promise<{ sort?: string; price?: string; version?: string; loader?: string; q?: string }>;
 }) {
   const { category } = await params;
   const cat = CATEGORIES.find((c) => c.slug === category);
@@ -46,7 +46,7 @@ export default async function CategoryPage({
       title={cat.name}
       description={DESCRIPTIONS[category] ?? cat.blurb}
       listings={listings}
-      params={{ sort: sp.sort, price: sp.price }}
+      params={{ sort: sp.sort, price: sp.price, version: sp.version, loader: sp.loader, q: sp.q }}
       activeSlug={category}
       emptyBody="No listings in this category yet. As founding creators publish, real work shows up here — never placeholders."
     />

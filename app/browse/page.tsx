@@ -5,13 +5,13 @@ import { BrowseView } from "@/components/marketplace/BrowseView";
 export const metadata: Metadata = {
   title: "Browse the marketplace",
   description:
-    "Browse Minecraft plugins, mods, 3D models, and modpacks — and hire verified developers. Every creator keeps 100% of the sale.",
+    "Browse Minecraft plugins, mods, 3D models, and assets — and hire verified developers. Every creator keeps 100% of the sale.",
 };
 
 export default async function BrowsePage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; price?: string }>;
+  searchParams: Promise<{ sort?: string; price?: string; version?: string; loader?: string; q?: string }>;
 }) {
   const sp = await searchParams;
   const listings = await getAllListings();
@@ -19,9 +19,9 @@ export default async function BrowsePage({
   return (
     <BrowseView
       title="Browse the marketplace"
-      description="Plugins, mods, models, modpacks, and developers for hire — all in one place, with zero platform fees for the people who make them."
+      description="Plugins, mods, models, assets, and developers for hire — all in one place, with zero platform fees for the people who make them."
       listings={listings}
-      params={{ sort: sp.sort, price: sp.price }}
+      params={{ sort: sp.sort, price: sp.price, version: sp.version, loader: sp.loader, q: sp.q }}
       activeSlug={null}
     />
   );

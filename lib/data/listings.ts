@@ -187,13 +187,28 @@ export async function getListing(type: ListingType, id: string): Promise<Listing
 export interface BrowseParams {
   sort?: string;
   price?: string;
+  version?: string;
+  loader?: string;
+  q?: string;
 }
 
-/** Apply URL-driven price filter + sort to an already-read listing set. */
+/** Apply URL-driven filters + sort to an already-read listing set. */
 export function applyBrowseParams(listings: Listing[], params: BrowseParams): Listing[] {
   let out = listings;
   if (params.price === "free") out = out.filter((l) => !l.price || l.price <= 0);
   else if (params.price === "paid") out = out.filter((l) => l.price > 0);
+
+  if (params.version) out = out.filter((l) => l.mcVersion === params.version);
+  if (params.loader) out = out.filter((l) => l.loader === params.loader);
+
+  const needle = params.q?.trim().toLowerCase();
+  if (needle) {
+    out = out.filter((l) =>
+      [l.name, l.shortDesc, l.creatorName, ...(l.tags ?? [])]
+        .filter(Boolean)
+        .some((s) => s!.toString().toLowerCase().includes(needle)),
+    );
+  }
 
   const sorted = [...out];
   switch (params.sort) {
@@ -213,6 +228,34 @@ export function applyBrowseParams(listings: Listing[], params: BrowseParams): Li
       sorted.sort(byNewest);
   }
   return sorted;
+}
+
+export interface FacetValue {
+  value: string;
+  count: number;
+}
+
+/**
+ * Facet values (MC version, loader) present in a listing set, most common
+ * first. Computed from the *unfiltered* set so options don't vanish as you
+ * narrow — matching how faceted marketplaces behave.
+ */
+export function computeFacets(listings: Listing[]): {
+  versions: FacetValue[];
+  loaders: FacetValue[];
+} {
+  const tally = (pick: (l: Listing) => string | undefined): FacetValue[] => {
+    const counts = new Map<string, number>();
+    for (const l of listings) {
+      const v = pick(l)?.trim();
+      if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+      .slice(0, 12);
+  };
+  return { versions: tally((l) => l.mcVersion), loaders: tally((l) => l.loader) };
 }
 
 /** Naive text search across approved listings (name/desc/creator/tags). */
