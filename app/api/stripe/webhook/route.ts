@@ -6,6 +6,7 @@ import { getStripe } from "@/lib/stripe/server";
 import { adminDb } from "@/lib/firebase/admin";
 import { sendEmail, orderReceiptHtml } from "@/lib/email/send";
 import { tierForPriceId } from "@/lib/stripe/plans";
+import { createNotification } from "@/lib/data/notifications";
 
 export const runtime = "nodejs";
 
@@ -116,27 +117,42 @@ async function handleCheckoutCompleted(db: Firestore, session: Stripe.Checkout.S
   }
 
   if (metadata.type === "escrow") {
-    // Buyer funded a service job — money is now HELD by the platform.
-    const serviceId = metadata.serviceId;
+    // Buyer funded a service or an awarded job post — money is now HELD.
     const creatorId = metadata.creatorId;
-    const [svc, buyer, creator] = await Promise.all([
-      db.collection("services").doc(serviceId).get(),
+    const jobId = metadata.jobId || "";
+    const serviceId = metadata.serviceId || "";
+    const [source, buyer, creator] = await Promise.all([
+      jobId
+        ? db.collection("job_posts").doc(jobId).get()
+        : db.collection("services").doc(serviceId).get(),
       db.collection("users").doc(uid).get(),
       db.collection("users").doc(creatorId).get(),
     ]);
-    await db.collection("escrow_orders").add({
+    const escrowRef = await db.collection("escrow_orders").add({
       buyerId: uid,
       buyerName: buyer.data()?.name || buyer.data()?.username || "",
       creatorId,
       creatorName: creator.data()?.name || creator.data()?.username || "",
       serviceId,
-      serviceName: svc.data()?.title || svc.data()?.name || "Service",
+      ...(jobId ? { jobId } : {}),
+      serviceName: source.data()?.title || source.data()?.name || (jobId ? "Job" : "Service"),
       amount: (session.amount_total || 0) / 100,
       status: "funded",
       stripePaymentIntentId:
         typeof session.payment_intent === "string" ? session.payment_intent : "",
       createdAt: FieldValue.serverTimestamp(),
     });
+    if (jobId) {
+      await db.collection("job_posts").doc(jobId).update({
+        status: "funded",
+        escrowOrderId: escrowRef.id,
+      });
+      await createNotification(creatorId, {
+        type: "sale",
+        text: `Escrow funded for "${source.data()?.title || "your job"}" — time to build. You keep 100%.`,
+        href: "/studio/jobs",
+      });
+    }
     return;
   }
 

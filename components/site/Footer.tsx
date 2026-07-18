@@ -10,6 +10,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/browse/mods", label: "Mods" },
       { href: "/browse/models", label: "3D Models" },
       { href: "/browse/services", label: "Hire a developer" },
+      { href: "/jobs", label: "Jobs board" },
     ],
   },
   {

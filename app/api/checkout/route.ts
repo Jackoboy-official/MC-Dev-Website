@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
     items?: { id: string; type: string }[];
     creditAmount?: number;
     serviceId?: string;
+    jobId?: string;
     discountCode?: string;
   };
   try {
@@ -42,6 +43,58 @@ export async function POST(req: NextRequest) {
   const returnUrl = `${origin}/checkout/return?session_id={CHECKOUT_SESSION_ID}`;
 
   try {
+    // ── Escrow funding for an awarded job-board post ──
+    // The price is re-derived from the ACCEPTED application, never the client.
+    if (body.type === "escrow" && body.jobId) {
+      const jobSnap = await db.collection("job_posts").doc(body.jobId).get();
+      if (!jobSnap.exists) return NextResponse.json({ error: "Job not found." }, { status: 404 });
+      const job = jobSnap.data()!;
+      if (job.clientId !== token.uid) {
+        return NextResponse.json({ error: "Only the poster can fund this job." }, { status: 403 });
+      }
+      if (job.status !== "awarded" || !job.awardedTo) {
+        return NextResponse.json({ error: "Accept a quote before funding." }, { status: 409 });
+      }
+      const appSnap = await db
+        .collection("job_posts")
+        .doc(body.jobId)
+        .collection("applications")
+        .doc(job.awardedTo)
+        .get();
+      const app = appSnap.data();
+      if (!app || app.status !== "accepted") {
+        return NextResponse.json({ error: "Accept a quote before funding." }, { status: 409 });
+      }
+      const amountCents = Math.round((app.price || 0) * 100);
+      if (amountCents <= 0) {
+        return NextResponse.json({ error: "This quote can't be funded." }, { status: 400 });
+      }
+      const session = await stripe.checkout.sessions.create({
+        ui_mode: "embedded_page",
+        mode: "payment",
+        customer_email: token.email,
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              product_data: { name: `Escrow: ${job.title || "Job"}` },
+              unit_amount: amountCents,
+            },
+            quantity: 1,
+          },
+        ],
+        // No transfer_data — the platform HOLDS the funds until approval.
+        metadata: {
+          type: "escrow",
+          uid: token.uid,
+          jobId: body.jobId,
+          creatorId: job.awardedTo,
+        },
+        return_url: returnUrl,
+      });
+      return NextResponse.json({ clientSecret: session.client_secret });
+    }
+
     // ── Escrow funding for a service (held, NOT transferred on payment) ──
     if (body.type === "escrow") {
       const serviceId = body.serviceId;
