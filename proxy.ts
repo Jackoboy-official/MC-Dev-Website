@@ -120,13 +120,20 @@ export async function proxy(req: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    if (pathname.startsWith("/admin") && !token.admin) {
+    // Fetch the live user doc once — it drives both the admin-role gate and the
+    // ban/suspension check (skipped on status pages, which must stay reachable).
+    const user = !isStatusPath(pathname)
+      ? await edgeGetDoc<UserDoc>(`users/${token.uid}`).catch(() => null)
+      : null;
+
+    // `/admin` allows EITHER the Firebase `admin` custom claim OR a
+    // `role: 'admin'` / `isAdmin` user doc — so an owner can moderate before
+    // the custom claim is ever set (matches lib/auth/admin-server.ts).
+    if (pathname.startsWith("/admin") && !token.admin && !(user && isAdminUser(user))) {
       return redirect(req, "/");
     }
 
-    // Ban / suspension check against the live user doc (skip on status pages).
     if (!isStatusPath(pathname)) {
-      const user = await edgeGetDoc<UserDoc>(`users/${token.uid}`).catch(() => null);
       if (user?.banned === true) return redirect(req, "/banned");
       if (user?.suspended === true) {
         const exp = user.suspendExpiresAt;
@@ -135,8 +142,6 @@ export async function proxy(req: NextRequest) {
         const active = !expMs || expMs > Date.now();
         if (active) return redirect(req, "/suspended");
       }
-      // `isAdminUser` kept available for finer role gating in later phases.
-      void isAdminUser;
     }
   }
 

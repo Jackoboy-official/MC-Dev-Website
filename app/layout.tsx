@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, Space_Mono } from "next/font/google";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
+import { HideOnAdmin } from "@/components/site/HideOnAdmin";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { CartProvider } from "@/lib/cart/CartProvider";
 import "./globals.css";
@@ -65,9 +66,13 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <AuthProvider>
           <CartProvider>
-            <Nav />
+            <HideOnAdmin>
+              <Nav />
+            </HideOnAdmin>
             <main className="flex-1">{children}</main>
-            <Footer />
+            <HideOnAdmin>
+              <Footer />
+            </HideOnAdmin>
           </CartProvider>
         </AuthProvider>
       </body>
