@@ -1,8 +1,49 @@
 # MC Dev Store — Master Handoff
 
 Everything needed to pick up this project cold. Written for whoever continues it
-next (hi, Fable 5). Last updated 2026-07-18, after the project became
-**feature-complete**.
+next (hi, Fable 5). Last updated 2026-07-18 (evening), after the project became
+**feature-complete** and the **polish pass** landed.
+
+## 0-bis. The 2026-07-18 polish pass (commits 6234e6d…5284d92, pushed)
+
+- **Modpacks (mixes) retired** from all UI; new **Asset** listing type
+  (worlds/schematics/setups, stored in `products`, type `asset`, `/browse/assets`).
+- **Browse/search rebuilt Modrinth-style**: `FilterSidebar` (categories, price,
+  mc-version/loader facets w/ counts, mobile disclosure), `ListingRow` rows,
+  `BrowseToolbar` (search-within + sort + count), ad slot integrated; facets in
+  `lib/data/listings.ts` (`computeFacets`, extended `applyBrowseParams`).
+- **Two-step signup**: `SignupFlow` asks hire/buy vs sell first; `?intent=sell`
+  deep link (all Start-selling CTAs); intent saved on the user doc.
+- **Jobs board**: `/jobs` post → creator quotes → accept → escrow funding
+  (`/hire/job/[id]`, checkout `type:"escrow"+jobId` re-derives price from the
+  ACCEPTED application; webhook writes `escrow_orders` w/ `jobId`, flips post
+  to `funded`). Collections: `job_posts` + `applications` subcoll. All
+  reads/writes server-side (`lib/data/jobs.ts`, `/api/jobs`).
+- **Storefront engine (the big one)**: multi-page mini-websites on
+  `users.storefront.pages` (blocks: hero, listings grid/carousel, linktree,
+  text, image, updates, CTA, sanitized custom HTML via `sanitize-html`).
+  Routes `/@handle` + `/@handle/[page]` (Node runtime now), page tabs,
+  per-page SEO, legacy section layout still renders when no pages saved.
+  Plan caps **enforced server-side**: free 2 / pro 3 / promax 5 +
+  `users.storefrontExtraPages` (webhook-only grant, $5 one-time checkout
+  `type:"storefront_page"`). Watermark: forced on free, Pro+ opt-in via
+  `storefront.showWatermark`. Builder at `/studio/storefront`
+  (`StorefrontBuilder`: pages rail, allowance meter, embedded buy-page
+  checkout, drag block editor, Basic/Advanced HTML modes); settings'
+  old SectionBuilder replaced with a pointer.
+- **Forums**: `/forums` (5 fixed categories in `lib/data/forums-shared.ts`),
+  threads + replies (`forum_threads` + `replies` subcoll), `/api/forums`
+  (create/reply + admin lock/pin/remove, audit-logged), inline SHIELD
+  controls for admins.
+- **Sitemap** now includes storefront handles (from `usernames`), `/jobs`,
+  `/forums`, `/browse/assets`.
+- **Data cleanup**: all 10 old test listings purged; stale ad campaign
+  deleted; 6 fresh `_seed:true` dev listings exist (purge before launch).
+  ⚠️ Legacy account quirk: owner uid `0v1il…` has `username:"_Jackoboy"` but
+  its claim doc is `usernames/harry`; handle `jackoboy` belongs to uid
+  `ChYhs…` (test pages data written there).
+- **Rules re-released** to production (unchanged content, verified waitlist-safe).
+- Build: green, ~104 routes. Everything pushed to `origin/rebuild/phases-0-3`.
 
 ---
 
@@ -291,8 +332,7 @@ campaign, +1 impression) → `PromotedSlot` client component on browse/search/ho
 
 **None of this is features — the product is feature-complete. This is shipping.**
 
-1. **Push to GitHub.** Branch `rebuild/phases-0-3` has never been pushed. The
-   only copy is local. Do this first.
+1. ~~**Push to GitHub.**~~ DONE 2026-07-18 — branch is on origin and current.
 2. **Production deploy to Cloudflare.** OpenNext/Workers config exists, **never
    tested on Workers.** Biggest unknown in the project (edge runtime, Admin SDK on
    Workers, the proxy). The live waitlist must not break during cutover.
@@ -301,9 +341,9 @@ campaign, +1 impression) → `PromotedSlot` client component on browse/search/ho
    Connect), and downloads (need a real SA key to sign URLs) are **build-verified
    only**. Run them for real.
 4. **Security review** over rules + money paths.
-5. **Deploy the latest rules** (`firebase deploy --only firestore:rules,storage`)
-   — the newest collections (`ad_campaigns`, `follows`, `escrow_orders`,
-   `discount_codes`, `domains`, `reviews`) need them live for client reads.
+5. ~~**Deploy the latest rules**~~ DONE 2026-07-18 — released to production;
+   the polish-pass collections (`job_posts`, `forum_threads`) are server-only
+   (Admin SDK) and need no client rules.
 
 **Optional feature-depth** (real, not blocking): multi-milestone escrow,
 real-time CPC/CPM ad bidding, expired-campaign auto-complete (currently filtered
