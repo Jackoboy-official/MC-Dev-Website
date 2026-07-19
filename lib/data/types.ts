@@ -55,6 +55,9 @@ export interface UserDoc {
   subscription?: Subscription;
   storefront?: StorefrontConfig;
   verification?: VerificationInfo;
+  /** Purchased extra storefront pages — webhook-written ONLY (not in the
+   *  rules' self-update allowlist, so creators can't grant themselves pages). */
+  storefrontExtraPages?: number;
 
   [key: string]: unknown;
 }
@@ -94,7 +97,14 @@ export interface StorefrontConfig {
   // Order the movable sections appear in on the public storefront. Values are
   // section keys ("links" | "listings" | "updates" | "about"); unknown or
   // missing keys fall back to the default order. See lib/storefront/sections.ts.
+  // Superseded by `pages` once the creator saves from the storefront builder.
   sectionOrder?: string[];
+  /** The multi-page mini-site (storefront builder). When present, replaces the
+   *  legacy section layout. Shape in lib/storefront/blocks.ts. */
+  pages?: import("@/lib/storefront/blocks").StorefrontPage[];
+  /** Pro/Pro Max only: opt back INTO the "Powered by MC Dev" mark (free plans
+   *  always show it; enforcement is server-side at render). */
+  showWatermark?: boolean;
 }
 
 /** `site_config/global` — platform-wide flags. */

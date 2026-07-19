@@ -100,6 +100,21 @@ async function handleCheckoutCompleted(db: Firestore, session: Stripe.Checkout.S
     return;
   }
 
+  if (metadata.type === "storefront_page") {
+    // One-time extra storefront page — a webhook-only grant, so creators can
+    // never write this field themselves.
+    await db.collection("users").doc(uid).set(
+      { storefrontExtraPages: FieldValue.increment(1) },
+      { merge: true },
+    );
+    await createNotification(uid, {
+      type: "system",
+      text: "Extra storefront page unlocked — it's live in your builder now.",
+      href: "/studio/storefront",
+    });
+    return;
+  }
+
   if (metadata.type === "credits") {
     const creditAmount = parseInt(metadata.creditAmount ?? "0", 10) || 0;
     await db.collection("users").doc(uid).set(

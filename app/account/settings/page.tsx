@@ -8,7 +8,6 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { Button } from "@/components/ui/Button";
 import { authFieldClass } from "@/components/auth/AuthShell";
 import type { StorefrontConfig } from "@/lib/data/types";
-import { SectionBuilder } from "@/components/storefront/SectionBuilder";
 import { orderedSectionKeys, STOREFRONT_SECTIONS, type SectionKey } from "@/lib/storefront/sections";
 
 const LINK_FIELDS = [
@@ -210,16 +209,16 @@ export default function SettingsPage() {
         </Section>
 
         <Section title="Storefront builder">
-          <p className="-mt-2 text-[0.82rem] text-ink-faint">
-            Drag to reorder your storefront sections, or use the arrows. Toggle the eye to show or hide each one.
+          <p className="-mt-2 text-[0.82rem] leading-relaxed text-ink-faint">
+            Your storefront is now a full multi-page mini-website — pages, building blocks, custom
+            HTML, the lot. It has its own builder in the studio.
           </p>
-          <SectionBuilder
-            value={{ order: form.sectionOrder, hidden: form.hidden }}
-            onChange={(next) => {
-              setForm((f) => ({ ...f, sectionOrder: next.order, hidden: next.hidden }));
-              setSaved(false);
-            }}
-          />
+          <a
+            href="/studio/storefront"
+            className="inline-flex items-center gap-1.5 self-start rounded-full border border-grove-700/60 bg-grove-800/25 px-4 py-2 text-[0.85rem] font-semibold text-grove-200 transition-colors hover:border-grove-500 hover:text-lime"
+          >
+            Open the storefront builder →
+          </a>
         </Section>
 
         {error && <p className="text-[0.85rem] text-danger">{error}</p>}

@@ -136,6 +136,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ clientSecret: session.client_secret });
     }
 
+    // ── One-time extra storefront page ──
+    if (body.type === "storefront_page") {
+      const { EXTRA_PAGE_PRICE_CENTS } = await import("@/lib/storefront/blocks");
+      const session = await stripe.checkout.sessions.create({
+        ui_mode: "embedded_page",
+        mode: "payment",
+        customer_email: token.email,
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              product_data: { name: "Extra storefront page" },
+              unit_amount: EXTRA_PAGE_PRICE_CENTS,
+            },
+            quantity: 1,
+          },
+        ],
+        metadata: { type: "storefront_page", uid: token.uid },
+        return_url: returnUrl,
+      });
+      return NextResponse.json({ clientSecret: session.client_secret });
+    }
+
     if (body.type === "credits") {
       const creditAmount = Number(body.creditAmount);
       if (!creditAmount || creditAmount <= 0) {
