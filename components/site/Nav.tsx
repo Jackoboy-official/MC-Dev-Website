@@ -18,6 +18,7 @@ import { CartButton } from "./nav/CartButton";
 const LINKS = [
   { href: "/browse/services", label: "Hire" },
   { href: "/jobs", label: "Jobs" },
+  { href: "/forums", label: "Forums" },
   { href: "/pricing", label: "Pricing" },
   { href: "/news", label: "News" },
 ];
