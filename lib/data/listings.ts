@@ -152,13 +152,19 @@ export async function getListingsByType(type: ListingType, limit = 60): Promise<
   return narrowed.sort(byNewest);
 }
 
-/** All approved listings by one creator (across every collection), newest first. */
-export async function getListingsByCreator(uid: string, limit = 60): Promise<Listing[]> {
+/** All approved listings by one creator (across every collection), newest
+ *  first. `fresh` skips the fetch cache — storefronts read live. */
+export async function getListingsByCreator(
+  uid: string,
+  opts: { limit?: number; fresh?: boolean } = {},
+): Promise<Listing[]> {
+  const { limit = 60, fresh = false } = opts;
   const batches = await Promise.all(
     SOURCES.map(async (s) => {
       const rows = await edgeRunQuery<RawListing>(s.collection, {
         where: [{ field: "creatorId", op: "EQUAL", value: uid }],
         limit,
+        ...(fresh ? { revalidate: 0 } : {}),
       });
       return rows
         .filter((r) => r.status === "active")

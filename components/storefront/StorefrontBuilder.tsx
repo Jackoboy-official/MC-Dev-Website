@@ -6,7 +6,7 @@ import { deleteField, doc, updateDoc } from "firebase/firestore";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import {
   Plus, Loader2, Check, ExternalLink, Home, FileText, Settings2, Sparkles,
-  Code2, ShoppingBag, Trash2, ChevronDown, CalendarClock, Rocket,
+  Code2, ShoppingBag, Trash2, ChevronDown, CalendarClock, Rocket, ArrowLeft,
 } from "lucide-react";
 import { db } from "@/lib/firebase/client";
 import { getStripeJs } from "@/lib/stripe/client";
@@ -174,13 +174,23 @@ export function StorefrontBuilder() {
               : " ";
 
   return (
-    <div>
-      {/* ── Toolbar ── */}
-      <div className="mb-2 flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h1 className="font-display text-[clamp(1.6rem,3vw,2.1rem)] font-extrabold tracking-[-0.02em] text-ink">
+    <div className="fixed inset-0 z-40 flex flex-col bg-bg">
+      {/* ── Top bar ── */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface/60 px-4 py-2.5 backdrop-blur-sm md:px-5">
+        <Link
+          href="/studio"
+          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[0.82rem] font-medium text-ink-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft size={15} aria-hidden />
+          Studio
+        </Link>
+        <div className="mr-auto flex min-w-0 items-baseline gap-3">
+          <h1 className="shrink-0 font-display text-[1.05rem] font-extrabold tracking-[-0.01em] text-ink">
             Storefront builder
           </h1>
+          <p className="hidden truncate text-[0.76rem] text-ink-faint sm:block" aria-live="polite">
+            {statusLine}
+          </p>
         </div>
 
         <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Builder mode">
@@ -324,21 +334,10 @@ export function StorefrontBuilder() {
         </div>
       </div>
 
-      <p className="mb-5 text-[0.8rem] text-ink-faint" aria-live="polite">
-        {statusLine}
-      </p>
-
-      {error && <p className="mb-4 text-[0.85rem] text-danger">{error}</p>}
-      {overCap && (
-        <p className="mb-4 rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 text-[0.85rem] text-amber-200">
-          You have {pages.length} pages but your plan renders {allowance}. Pages beyond the limit
-          stay saved but won&apos;t show publicly — remove some, upgrade, or buy an extra page.
-        </p>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[14rem_minmax(0,1fr)_19rem]">
+      {/* ── Editor body: pages rail · canvas stage · inspector ── */}
+      <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         {/* ── Pages rail ── */}
-        <aside className="flex flex-col gap-4 xl:sticky xl:top-24 xl:self-start">
+        <aside className="flex shrink-0 flex-col gap-4 border-b border-line p-4 lg:w-[16.5rem] lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <div className="rounded-2xl border border-line bg-surface p-3">
             <p className="mb-2 px-1 text-[0.78rem] font-semibold text-ink">Pages</p>
             <ul className="flex flex-col gap-1">
@@ -480,10 +479,20 @@ export function StorefrontBuilder() {
           </div>
         </aside>
 
-        {/* ── Live canvas ── */}
+        {/* ── Canvas stage ── */}
         {page && (
-          <div className="min-w-0">
-            <BuilderCanvas
+          <div className="min-w-0 flex-1 bg-black/25 lg:overflow-y-auto">
+            <div className="px-4 py-6 md:px-8 md:py-8">
+              {error && <p className="mx-auto mb-4 max-w-4xl text-[0.85rem] text-danger">{error}</p>}
+              {overCap && (
+                <p className="mx-auto mb-4 max-w-4xl rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 text-[0.85rem] text-amber-200">
+                  You have {pages.length} pages but your plan renders {allowance}. Pages beyond the
+                  limit stay saved but won&apos;t show publicly — remove some, upgrade, or buy an
+                  extra page.
+                </p>
+              )}
+              <div className="mx-auto max-w-4xl">
+                <BuilderCanvas
               page={page}
               pages={pages.slice(0, allowance)}
               accent={accent}
@@ -505,13 +514,15 @@ export function StorefrontBuilder() {
                 });
                 setSelectedBlock((s) => (s === id ? null : s));
               }}
-            />
+                />
+              </div>
+            </div>
           </div>
         )}
 
         {/* ── Inspector ── */}
         {page && (
-          <aside className="xl:sticky xl:top-24 xl:self-start">
+          <aside className="shrink-0 border-t border-line p-4 lg:w-[20rem] lg:overflow-y-auto lg:border-t-0 lg:border-l">
             {activeBlock ? (
               <div className="rounded-2xl border border-line bg-surface p-4">
                 <div className="mb-4 flex items-center justify-between gap-2">

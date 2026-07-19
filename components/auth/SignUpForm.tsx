@@ -9,7 +9,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { Check, X, Loader2 } from "lucide-react";
 import { auth, db } from "@/lib/firebase/client";
 import { pushSession } from "@/lib/auth/session-client";
@@ -84,7 +84,6 @@ export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
         banned: false,
         suspended: false,
         isCreator: false,
-        intent,
         createdAt: serverTimestamp(),
       });
       batch.set(doc(db(), "usernames", lower), {
@@ -92,6 +91,9 @@ export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
         createdAt: serverTimestamp(),
       });
       await batch.commit();
+
+      // Persist the chosen intent separately — never let it block signup.
+      updateDoc(doc(db(), "users", cred.user.uid), { intent }).catch(() => {});
 
       // Test accounts skip verification (no real inbox behind them).
       if (isTestAccount(email)) {

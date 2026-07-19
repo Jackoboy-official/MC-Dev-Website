@@ -46,7 +46,7 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.auth.uid == userId &&
         request.resource.data.keys().hasOnly([
           'username', 'usernameLower', 'email', 'name', 'displayName', 'avatar', 'createdAt',
-          'role', 'banned', 'suspended', 'isCreator'
+          'role', 'banned', 'suspended', 'isCreator', 'intent'
         ]) &&
         (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
         (!('banned' in request.resource.data) || request.resource.data.banned == false) &&
@@ -56,7 +56,7 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isOwner(userId) && onlyAffects([
           'name', 'email', 'avatar', 'bio', 'extendedBio', 'links', 'storefront',
-          'skills', 'availability', 'calendarSlots', 'calendarUpdatedAt', 'updatedAt'
+          'skills', 'availability', 'calendarSlots', 'calendarUpdatedAt', 'updatedAt', 'intent'
         ])
       ) || (
         // Narrow self-service auto-unsuspend: only allowed once the stored

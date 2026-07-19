@@ -32,28 +32,40 @@ function toThread(id: string, x: FirebaseFirestore.DocumentData): ForumThread {
   };
 }
 
-/** Threads in one category — pinned first, then most recent activity. */
+/** Threads in one category — pinned first, then most recent activity.
+ *  Returns [] on a read failure (e.g. expired dev credentials) — the page
+ *  shows an honest empty state instead of crashing. */
 export async function getThreadsByCategory(category: string, limit = 60): Promise<ForumThread[]> {
-  const snap = await adminDb()
-    .collection("forum_threads")
-    .where("category", "==", category)
-    .limit(limit)
-    .get();
-  return snap.docs
-    .map((d) => toThread(d.id, d.data()))
-    .sort(
-      (a, b) =>
-        Number(b.pinned) - Number(a.pinned) || (b.lastReplyAt ?? 0) - (a.lastReplyAt ?? 0),
-    );
+  try {
+    const snap = await adminDb()
+      .collection("forum_threads")
+      .where("category", "==", category)
+      .limit(limit)
+      .get();
+    return snap.docs
+      .map((d) => toThread(d.id, d.data()))
+      .sort(
+        (a, b) =>
+          Number(b.pinned) - Number(a.pinned) || (b.lastReplyAt ?? 0) - (a.lastReplyAt ?? 0),
+      );
+  } catch (err) {
+    console.error("[forums] getThreadsByCategory failed:", err);
+    return [];
+  }
 }
 
 /** The latest active threads across every category (forums landing). */
 export async function getRecentThreads(limit = 12): Promise<ForumThread[]> {
-  const snap = await adminDb().collection("forum_threads").limit(200).get();
-  return snap.docs
-    .map((d) => toThread(d.id, d.data()))
-    .sort((a, b) => (b.lastReplyAt ?? 0) - (a.lastReplyAt ?? 0))
-    .slice(0, limit);
+  try {
+    const snap = await adminDb().collection("forum_threads").limit(200).get();
+    return snap.docs
+      .map((d) => toThread(d.id, d.data()))
+      .sort((a, b) => (b.lastReplyAt ?? 0) - (a.lastReplyAt ?? 0))
+      .slice(0, limit);
+  } catch (err) {
+    console.error("[forums] getRecentThreads failed:", err);
+    return [];
+  }
 }
 
 export async function getThread(id: string): Promise<ForumThread | null> {

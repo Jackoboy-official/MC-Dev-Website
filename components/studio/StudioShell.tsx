@@ -41,6 +41,12 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // The storefront builder is a full-viewport editor — it takes the whole
+  // screen (auth guard above still applies), no studio chrome around it.
+  if (pathname.startsWith("/studio/storefront")) {
+    return <>{children}</>;
+  }
+
   return (
     <Container className="py-8 md:py-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">

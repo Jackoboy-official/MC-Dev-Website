@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { doc, getDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { Check, X, Loader2, ShoppingBag, Store } from "lucide-react";
 import { auth, db } from "@/lib/firebase/client";
@@ -90,11 +90,13 @@ export function OnboardingForm() {
         banned: false,
         suspended: false,
         isCreator: false,
-        intent,
         createdAt: serverTimestamp(),
       });
       batch.set(doc(db(), "usernames", lower), { uid: user.uid, createdAt: serverTimestamp() });
       await batch.commit();
+
+      // Persist the chosen intent separately — never let it block onboarding.
+      updateDoc(doc(db(), "users", user.uid), { intent }).catch(() => {});
 
       router.replace(intent === "sell" ? "/account?welcome=sell" : "/account");
     } catch {
