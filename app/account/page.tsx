@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Library, Receipt, Store, Settings, MailWarning, ArrowRight, AtSign } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { isTestAccount } from "@/lib/auth/test-accounts";
 
 export default function AccountOverviewPage() {
   const { user, profile } = useAuth();
@@ -43,7 +44,7 @@ export default function AccountOverviewPage() {
         </div>
       )}
 
-      {user && !user.emailVerified && (
+      {user && !user.emailVerified && !isTestAccount(user.email) && (
         <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <MailWarning size={20} className="mt-0.5 shrink-0 text-warning" aria-hidden />

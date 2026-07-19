@@ -56,8 +56,9 @@ export function StorefrontHeader({
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
-      {/* Identity */}
-      <div className="mx-auto -mt-14 flex max-w-[52rem] flex-col items-center px-6 text-center">
+      {/* Identity — relative + z so the banner's fade overlay can't paint over
+          the avatar's overlapping top half. */}
+      <div className="relative z-10 mx-auto -mt-14 flex max-w-[52rem] flex-col items-center px-6 text-center">
         <span className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl border-4 border-bg bg-grove-800 font-display text-3xl font-bold text-lime shadow-xl shadow-black/40">
           {avatar ? (
             <Image src={avatar} alt={name} width={112} height={112} unoptimized className="h-full w-full object-cover" />

@@ -48,6 +48,36 @@ export interface StorefrontPage {
   blocks: StorefrontBlock[];
 }
 
+/**
+ * The working copy of the site. Saving a draft never touches the live pages;
+ * publishing copies draft → pages. A scheduled draft (publishAt in the future)
+ * goes live automatically: the renderer serves the draft once its time comes.
+ */
+export interface StorefrontDraft {
+  pages: StorefrontPage[];
+  /** Epoch ms when this draft should go live; null/absent = manual publish. */
+  publishAt?: number | null;
+  updatedAt?: number;
+}
+
+/** The pages the PUBLIC site should serve right now: published pages, or the
+ *  draft once its scheduled moment has passed. */
+export function effectivePages(sf?: {
+  pages?: StorefrontPage[];
+  draft?: StorefrontDraft;
+} | null): StorefrontPage[] | undefined {
+  const draft = sf?.draft;
+  if (
+    draft &&
+    Array.isArray(draft.pages) &&
+    typeof draft.publishAt === "number" &&
+    draft.publishAt <= Date.now()
+  ) {
+    return draft.pages;
+  }
+  return sf?.pages;
+}
+
 /** Included pages per plan. Extras are purchased one-time via Stripe. */
 export const PAGE_ALLOWANCE: Record<SubscriptionTier, number> = {
   free: 2,

@@ -14,9 +14,11 @@ import { Check, X, Loader2 } from "lucide-react";
 import { auth, db } from "@/lib/firebase/client";
 import { pushSession } from "@/lib/auth/session-client";
 import { friendlyAuthError, USERNAME_REGEX } from "@/lib/auth/errors";
+import { isTestAccount } from "@/lib/auth/test-accounts";
 import { Button } from "@/components/ui/Button";
 import { AuthField, authFieldClass, AuthDivider } from "./AuthShell";
 import { GoogleButton } from "./GoogleButton";
+import { PasswordInput } from "./PasswordInput";
 
 type NameState = "idle" | "checking" | "available" | "taken" | "invalid";
 
@@ -91,9 +93,15 @@ export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
       });
       await batch.commit();
 
-      await sendEmailVerification(cred.user);
-      await pushSession(cred.user);
-      router.push("/verify-email");
+      // Test accounts skip verification (no real inbox behind them).
+      if (isTestAccount(email)) {
+        await pushSession(cred.user);
+        router.push("/account");
+      } else {
+        await sendEmailVerification(cred.user);
+        await pushSession(cred.user);
+        router.push("/verify-email");
+      }
     } catch (err) {
       setError(friendlyAuthError(err));
       setBusy(false);
@@ -151,10 +159,10 @@ export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
           <input name="email" type="email" required autoComplete="email" className={authFieldClass} placeholder="you@example.com" />
         </AuthField>
         <AuthField label="Password">
-          <input name="password" type="password" required autoComplete="new-password" className={authFieldClass} placeholder="At least 8 characters" />
+          <PasswordInput name="password" autoComplete="new-password" placeholder="At least 8 characters" />
         </AuthField>
         <AuthField label="Confirm password">
-          <input name="confirm" type="password" required autoComplete="new-password" className={authFieldClass} placeholder="Re-enter your password" />
+          <PasswordInput name="confirm" autoComplete="new-password" placeholder="Re-enter your password" />
         </AuthField>
 
         <label className="flex items-start gap-2.5 text-[0.82rem] text-ink-muted">

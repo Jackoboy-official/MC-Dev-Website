@@ -102,6 +102,8 @@ export interface StorefrontConfig {
   /** The multi-page mini-site (storefront builder). When present, replaces the
    *  legacy section layout. Shape in lib/storefront/blocks.ts. */
   pages?: import("@/lib/storefront/blocks").StorefrontPage[];
+  /** Unpublished working copy (+ optional scheduled publishAt). */
+  draft?: import("@/lib/storefront/blocks").StorefrontDraft;
   /** Pro/Pro Max only: opt back INTO the "Powered by MC Dev" mark (free plans
    *  always show it; enforcement is server-side at render). */
   showWatermark?: boolean;

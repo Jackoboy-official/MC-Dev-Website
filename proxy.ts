@@ -97,12 +97,26 @@ export async function proxy(req: NextRequest) {
   );
 
   // ── 3. Maintenance mode ─────────────────────────────────────────────────
+  // Exempt: status pages, the whole admin surface (pages AND APIs — the
+  // toggle lives there), and the sign-in path so an admin can get in at all.
+  // APIs are fully exempt: they enforce their own auth, and Stripe webhooks
+  // must never be redirected to an HTML page.
   const maintenanceExempt =
-    isStatusPath(pathname) || pathname.startsWith("/admin");
+    isStatusPath(pathname) ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/signin");
   if (!maintenanceExempt) {
     const cfg = await getSiteConfig();
-    if (cfg?.maintenanceMode === true && !token?.admin) {
-      return redirect(req, "/maintenance");
+    if (cfg?.maintenanceMode === true) {
+      // Admins pass: custom claim OR role:'admin'/isAdmin on the user doc
+      // (the owner account has no custom claim — ADC can't set one).
+      let admin = token?.admin === true;
+      if (!admin && token) {
+        const user = await edgeGetDoc<UserDoc>(`users/${token.uid}`).catch(() => null);
+        admin = Boolean(user && isAdminUser(user));
+      }
+      if (!admin) return redirect(req, "/maintenance");
     }
   }
 

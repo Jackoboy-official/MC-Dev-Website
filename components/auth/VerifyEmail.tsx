@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendEmailVerification, reload } from "firebase/auth";
+import { isTestAccount } from "@/lib/auth/test-accounts";
 import { MailCheck, RefreshCw } from "lucide-react";
 import { auth } from "@/lib/firebase/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
@@ -16,9 +17,12 @@ export function VerifyEmail() {
   const [checking, setChecking] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  // If we already know the email is verified, move along.
+  // If we already know the email is verified (or it's a test account with no
+  // real inbox), move along.
   useEffect(() => {
-    if (!loading && user?.emailVerified) router.replace("/account");
+    if (!loading && user && (user.emailVerified || isTestAccount(user.email))) {
+      router.replace("/account");
+    }
     if (!loading && !user) router.replace("/signin");
   }, [loading, user, router]);
 

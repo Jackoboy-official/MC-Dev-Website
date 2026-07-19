@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { verifyFirebaseIdToken } from "@/lib/firebase/auth-edge";
 import type { Storefront } from "@/lib/data/storefront";
 import { subscriptionTier } from "@/lib/data/types";
-import { renderablePages, type StorefrontPage } from "@/lib/storefront/blocks";
+import { effectivePages, renderablePages, type StorefrontPage } from "@/lib/storefront/blocks";
 import { orderedSectionKeys, isSectionHidden, type SectionKey } from "@/lib/storefront/sections";
 import { getFollowerCount, isFollowing } from "@/lib/data/follows";
 import { Container } from "@/components/ui/Container";
@@ -20,7 +20,7 @@ const DEFAULT_ACCENT = "#1A8049";
 export function storefrontPages(store: Storefront): StorefrontPage[] | null {
   const sf = store.profile.storefront ?? {};
   const pages = renderablePages(
-    sf.pages,
+    effectivePages(sf),
     subscriptionTier(store.profile),
     store.profile.storefrontExtraPages,
   );

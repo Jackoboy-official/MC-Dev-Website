@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { doc, updateDoc } from "firebase/firestore";
+import { deleteField, doc, updateDoc } from "firebase/firestore";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import {
-  Plus, GripVertical, ChevronUp, ChevronDown, Trash2, Loader2, Check,
-  ExternalLink, Home, FileText, Settings2, Sparkles, Code2, ShoppingBag,
+  Plus, Loader2, Check, ExternalLink, Home, FileText, Settings2, Sparkles,
+  Code2, ShoppingBag, Trash2, ChevronDown, CalendarClock, Rocket,
 } from "lucide-react";
 import { db } from "@/lib/firebase/client";
 import { getStripeJs } from "@/lib/stripe/client";
@@ -19,53 +19,62 @@ import {
 } from "@/lib/storefront/blocks";
 import { Button } from "@/components/ui/Button";
 import { authFieldClass } from "@/components/auth/AuthShell";
+import { BuilderCanvas } from "./BuilderCanvas";
 import { cn } from "@/lib/utils/cn";
 
 const BASIC_BLOCKS: StorefrontBlockType[] = [
   "hero", "listings", "linktree", "text", "image", "updates", "cta",
 ];
 
+const DEFAULT_ACCENT = "#1A8049";
+
+type SaveState = "idle" | "saving" | "draft-saved" | "published" | "scheduled";
+
 /**
- * The storefront builder: the creator's whole mini-website in one editor.
- * Left rail = pages (plan-capped, extras purchasable). Main = the selected
- * page's blocks: add from the palette, drag or nudge to reorder, expand to
- * edit. Basic mode is building blocks; Advanced mode unlocks raw-HTML blocks.
- * Saving writes `users.storefront.pages` — the public site renders exactly
- * what's here (capped server-side by the plan allowance).
+ * The storefront builder — see the site while you build it. Left: pages.
+ * Center: a live canvas of the actual page (click a block to edit it).
+ * Right: the selected block's settings, or page settings + block palette.
+ * Work is saved as a DRAFT; "Publish" pushes it live now or on a schedule.
  */
 export function StorefrontBuilder() {
   const { user, profile, loading } = useAuth();
   const [pages, setPages] = useState<StorefrontPage[] | null>(null);
   const [selected, setSelected] = useState(0);
+  const [selectedBlock, setSelectedBlock] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
+  const [publishMenu, setPublishMenu] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
+  const [scheduleValue, setScheduleValue] = useState("");
+  const [publishAt, setPublishAt] = useState<number | null>(null);
+  const [showWatermarkDraft, setShowWatermarkDraft] = useState(false);
 
   const tier = subscriptionTier(profile ?? {});
   const extra = typeof profile?.storefrontExtraPages === "number" ? profile.storefrontExtraPages : 0;
   const allowance = pageAllowance(tier, extra);
   const isPaid = tier !== "free";
-  const showWatermark = profile?.storefront?.showWatermark === true;
+  const accent = profile?.storefront?.accent || DEFAULT_ACCENT;
 
-  // Initialise from the saved site, or seed a starter site once the profile loads.
+  // Initialise from the saved draft (falling back to the live site, then a starter).
   useEffect(() => {
     if (pages !== null || loading || !profile) return;
-    const saved = profile.storefront?.pages;
-    if (Array.isArray(saved) && saved.length > 0) {
-      setPages(saved.map((p) => ({ ...p, blocks: p.blocks?.map((b) => ({ ...b })) ?? [] })));
+    const sf = profile.storefront;
+    const source = sf?.draft?.pages ?? sf?.pages;
+    if (Array.isArray(source) && source.length > 0) {
+      setPages(source.map((p) => ({ ...p, blocks: p.blocks?.map((b) => ({ ...b })) ?? [] })));
+      setPublishAt(typeof sf?.draft?.publishAt === "number" ? sf.draft.publishAt : null);
     } else {
       const starter = defaultPages();
       const about = typeof profile.extendedBio === "string" ? profile.extendedBio : "";
       for (const p of starter) {
-        for (const b of p.blocks) {
-          if (b.type === "text" && about) b.body = about;
-        }
+        for (const b of p.blocks) if (b.type === "text" && about) b.body = about;
       }
       setPages(starter);
     }
+    setShowWatermarkDraft(sf?.showWatermark === true);
   }, [pages, loading, profile]);
 
   const page = pages?.[selected];
@@ -78,41 +87,56 @@ export function StorefrontBuilder() {
       return next;
     });
     setDirty(true);
-    setSavedAt(null);
+    setSaveState("idle");
   }, []);
 
-  const slugTaken = useCallback(
-    (slug: string, exceptIndex: number) =>
-      pages?.some((p, i) => i !== exceptIndex && p.slug === slug) ?? false,
-    [pages],
-  );
-
-  async function save() {
-    if (!user || !pages) return;
-    setSaving(true);
-    setError(null);
-    try {
-      // Strip empty-invalid pages client-side too (the renderer re-validates).
-      const clean = pages.map((p, i) => ({
+  const cleanPages = useCallback(
+    () =>
+      (pages ?? []).map((p, i) => ({
         slug: i === 0 ? "" : p.slug,
         title: p.title.trim() || "Untitled",
         seo: p.seo?.trim() ?? "",
         blocks: p.blocks,
-      }));
+      })),
+    [pages],
+  );
+
+  async function saveDraft(at: number | null) {
+    if (!user || !pages) return;
+    setSaveState("saving");
+    setError(null);
+    try {
       await updateDoc(doc(db(), "users", user.uid), {
-        "storefront.pages": clean,
+        "storefront.draft": { pages: cleanPages(), publishAt: at, updatedAt: Date.now() },
         "storefront.showWatermark": showWatermarkDraft,
       });
+      setPublishAt(at);
       setDirty(false);
-      setSavedAt(Date.now());
+      setSaveState(at ? "scheduled" : "draft-saved");
     } catch {
       setError("Couldn't save. Check your connection and try again.");
+      setSaveState("idle");
     }
-    setSaving(false);
   }
 
-  const [showWatermarkDraft, setShowWatermarkDraft] = useState(showWatermark);
-  useEffect(() => setShowWatermarkDraft(showWatermark), [showWatermark]);
+  async function publishNow() {
+    if (!user || !pages) return;
+    setSaveState("saving");
+    setError(null);
+    try {
+      await updateDoc(doc(db(), "users", user.uid), {
+        "storefront.pages": cleanPages(),
+        "storefront.draft": deleteField(),
+        "storefront.showWatermark": showWatermarkDraft,
+      });
+      setPublishAt(null);
+      setDirty(false);
+      setSaveState("published");
+    } catch {
+      setError("Couldn't publish. Check your connection and try again.");
+      setSaveState("idle");
+    }
+  }
 
   const fetchClientSecret = useCallback(async () => {
     const res = await fetch("/api/checkout", {
@@ -134,19 +158,29 @@ export function StorefrontBuilder() {
   }
 
   const overCap = pages.length > allowance;
+  const activeBlock = page?.blocks.find((b) => b.id === selectedBlock) ?? null;
+
+  const statusLine =
+    saveState === "published"
+      ? "Published — your site is live"
+      : saveState === "scheduled" && publishAt
+        ? `Scheduled for ${new Date(publishAt).toLocaleString("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`
+        : saveState === "draft-saved"
+          ? "Draft saved — not live yet"
+          : publishAt
+            ? `Draft scheduled for ${new Date(publishAt).toLocaleString("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`
+            : dirty
+              ? "Unsaved changes"
+              : " ";
 
   return (
     <div>
       {/* ── Toolbar ── */}
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <h1 className="font-display text-[clamp(1.7rem,3.5vw,2.3rem)] font-extrabold tracking-[-0.02em] text-ink">
+          <h1 className="font-display text-[clamp(1.6rem,3vw,2.1rem)] font-extrabold tracking-[-0.02em] text-ink">
             Storefront builder
           </h1>
-          <p className="mt-1 text-[0.9rem] text-ink-muted">
-            Your storefront is your website. Build it page by page — buyers see exactly what you
-            ship here.
-          </p>
         </div>
 
         <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-1" role="radiogroup" aria-label="Builder mode">
@@ -172,41 +206,139 @@ export function StorefrontBuilder() {
         </div>
 
         {profile.username && (
-          <Button
-            href={`/@${profile.username}`}
-            variant="outline"
-            size="sm"
-            className="rounded-full"
-          >
+          <Button href={`/@${profile.username}`} variant="outline" size="sm" className="rounded-full">
             <ExternalLink size={14} aria-hidden />
-            View site
+            View live site
           </Button>
         )}
-        <Button size="sm" className="rounded-full" onClick={save} disabled={saving || !dirty}>
-          {saving ? (
+
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+          onClick={() => saveDraft(publishAt)}
+          disabled={saveState === "saving" || !dirty}
+        >
+          {saveState === "saving" ? (
             <Loader2 size={14} className="animate-spin" aria-hidden />
-          ) : savedAt ? (
+          ) : saveState === "draft-saved" ? (
             <>
               <Check size={14} aria-hidden />
-              Saved
+              Draft saved
             </>
           ) : (
-            "Save & publish"
+            "Save draft"
           )}
         </Button>
+
+        {/* Publish split control */}
+        <div className="relative">
+          <Button
+            size="sm"
+            className="rounded-full"
+            onClick={() => setPublishMenu((o) => !o)}
+            disabled={saveState === "saving"}
+            aria-expanded={publishMenu}
+            aria-haspopup="menu"
+          >
+            <Rocket size={14} aria-hidden />
+            Publish
+            <ChevronDown size={13} aria-hidden className={cn("transition-transform", publishMenu && "rotate-180")} />
+          </Button>
+          {publishMenu && (
+            <div
+              role="menu"
+              className="absolute right-0 top-full z-20 mt-2 w-72 rounded-2xl border border-line bg-surface-raised p-2 shadow-xl shadow-black/40"
+            >
+              {!scheduling ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setPublishMenu(false);
+                      publishNow();
+                    }}
+                    className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-hover"
+                  >
+                    <Rocket size={15} className="mt-0.5 text-lime" aria-hidden />
+                    <span>
+                      <span className="block text-[0.86rem] font-semibold text-ink">Publish now</span>
+                      <span className="block text-[0.74rem] text-ink-muted">Your changes go live immediately.</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => setScheduling(true)}
+                    className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-hover"
+                  >
+                    <CalendarClock size={15} className="mt-0.5 text-grove-300" aria-hidden />
+                    <span>
+                      <span className="block text-[0.86rem] font-semibold text-ink">Schedule…</span>
+                      <span className="block text-[0.74rem] text-ink-muted">Pick a date & time to go live.</span>
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <div className="p-2">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[0.78rem] font-medium text-ink-muted">Go live at</span>
+                    <input
+                      type="datetime-local"
+                      value={scheduleValue}
+                      onChange={(e) => setScheduleValue(e.target.value)}
+                      className={authFieldClass}
+                    />
+                  </label>
+                  <div className="mt-3 flex gap-2">
+                    <Button
+                      size="sm"
+                      className="rounded-full"
+                      onClick={() => {
+                        const ts = new Date(scheduleValue).getTime();
+                        if (!scheduleValue || Number.isNaN(ts) || ts <= Date.now()) {
+                          setError("Pick a future date and time.");
+                          return;
+                        }
+                        setPublishMenu(false);
+                        setScheduling(false);
+                        setError(null);
+                        saveDraft(ts);
+                      }}
+                    >
+                      Schedule
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => setScheduling(false)}
+                      className="rounded-full px-3 text-[0.8rem] font-medium text-ink-muted hover:text-ink"
+                    >
+                      Back
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
+
+      <p className="mb-5 text-[0.8rem] text-ink-faint" aria-live="polite">
+        {statusLine}
+      </p>
 
       {error && <p className="mb-4 text-[0.85rem] text-danger">{error}</p>}
       {overCap && (
         <p className="mb-4 rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 text-[0.85rem] text-amber-200">
           You have {pages.length} pages but your plan renders {allowance}. Pages beyond the limit
-          stay saved here but won&apos;t show publicly — remove some, upgrade, or buy an extra page.
+          stay saved but won&apos;t show publicly — remove some, upgrade, or buy an extra page.
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[14rem_minmax(0,1fr)_19rem]">
         {/* ── Pages rail ── */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-24 xl:self-start">
           <div className="rounded-2xl border border-line bg-surface p-3">
             <p className="mb-2 px-1 text-[0.78rem] font-semibold text-ink">Pages</p>
             <ul className="flex flex-col gap-1">
@@ -217,7 +349,10 @@ export function StorefrontBuilder() {
                   <li key={i} className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setSelected(i)}
+                      onClick={() => {
+                        setSelected(i);
+                        setSelectedBlock(null);
+                      }}
                       className={cn(
                         "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left text-[0.88rem] transition-colors duration-200 ease-brand",
                         active
@@ -247,6 +382,7 @@ export function StorefrontBuilder() {
                             d.splice(i, 1);
                           });
                           setSelected((s) => Math.max(0, s >= i ? s - 1 : s));
+                          setSelectedBlock(null);
                         }}
                         className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-faint transition-colors hover:text-danger"
                       >
@@ -269,6 +405,7 @@ export function StorefrontBuilder() {
                   d.push({ slug, title: "New page", seo: "", blocks: [defaultBlock("text")] });
                 });
                 setSelected(pages.length);
+                setSelectedBlock(null);
               }}
               className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong px-3 py-2 text-[0.82rem] font-medium text-ink-muted transition-colors hover:border-grove-500 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -289,7 +426,7 @@ export function StorefrontBuilder() {
               <>
                 <p className="text-[0.85rem] font-semibold text-ink">Need another page?</p>
                 <p className="mt-1 text-[0.76rem] leading-relaxed text-ink-muted">
-                  Add one more page to your site for a one-time $5 — yours forever, on any plan.
+                  One more page for a one-time $5 — yours forever, on any plan.
                 </p>
                 <Button size="sm" variant="outline" className="mt-3 w-full rounded-full" onClick={() => setBuying(true)}>
                   <ShoppingBag size={13} aria-hidden />
@@ -325,7 +462,7 @@ export function StorefrontBuilder() {
                   onChange={(e) => {
                     setShowWatermarkDraft(e.target.checked);
                     setDirty(true);
-                    setSavedAt(null);
+                    setSaveState("idle");
                   }}
                   className="h-4 w-4 accent-grove-500"
                 />
@@ -343,257 +480,163 @@ export function StorefrontBuilder() {
           </div>
         </aside>
 
-        {/* ── Page editor ── */}
+        {/* ── Live canvas ── */}
         {page && (
           <div className="min-w-0">
-            {/* Page settings */}
-            <details className="group mb-4 rounded-2xl border border-line bg-surface" open={selected !== 0}>
-              <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-[0.88rem] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                <Settings2 size={15} className="text-grove-300" aria-hidden />
-                Page settings — {page.title || "Untitled"}
-                <ChevronDown size={15} className="ml-auto text-ink-faint transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="grid grid-cols-1 gap-4 border-t border-line p-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[0.8rem] font-medium text-ink-muted">Page title</span>
-                  <input
-                    value={page.title}
-                    onChange={(e) => mutate((d) => void (d[selected].title = e.target.value))}
-                    className={authFieldClass}
-                    placeholder="About"
-                  />
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[0.8rem] font-medium text-ink-muted">URL</span>
-                  {selected === 0 ? (
-                    <span className={cn(authFieldClass, "cursor-not-allowed opacity-60")}>
-                      /@{profile.username || "you"} <span className="text-ink-faint">(home)</span>
-                    </span>
-                  ) : (
-                    <div className="relative">
-                      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[0.85rem] text-ink-faint">
-                        /@{profile.username || "you"}/
+            <BuilderCanvas
+              page={page}
+              pages={pages.slice(0, allowance)}
+              accent={accent}
+              selectedId={selectedBlock}
+              onSelect={(id) => setSelectedBlock(id)}
+              onMove={(id, dir) =>
+                mutate((d) => {
+                  const blocks = d[selected].blocks;
+                  const from = blocks.findIndex((b) => b.id === id);
+                  const to = from + dir;
+                  if (from === -1 || to < 0 || to >= blocks.length) return;
+                  const [b] = blocks.splice(from, 1);
+                  blocks.splice(to, 0, b);
+                })
+              }
+              onDelete={(id) => {
+                mutate((d) => {
+                  d[selected].blocks = d[selected].blocks.filter((b) => b.id !== id);
+                });
+                setSelectedBlock((s) => (s === id ? null : s));
+              }}
+            />
+          </div>
+        )}
+
+        {/* ── Inspector ── */}
+        {page && (
+          <aside className="xl:sticky xl:top-24 xl:self-start">
+            {activeBlock ? (
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-2 text-[0.9rem] font-semibold text-ink">
+                    <Settings2 size={15} className="text-grove-300" aria-hidden />
+                    {BLOCK_META[activeBlock.type].label}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBlock(null)}
+                    className="text-[0.78rem] font-medium text-ink-muted transition-colors hover:text-ink"
+                  >
+                    Done
+                  </button>
+                </div>
+                <BlockSettings
+                  block={activeBlock}
+                  advanced={advanced}
+                  onPatch={(partial) =>
+                    mutate((d) => {
+                      d[selected].blocks = d[selected].blocks.map((b) =>
+                        b.id === activeBlock.id ? { ...b, ...partial } : b,
+                      );
+                    })
+                  }
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {/* Page settings */}
+                <div className="rounded-2xl border border-line bg-surface p-4">
+                  <p className="mb-3 flex items-center gap-2 text-[0.9rem] font-semibold text-ink">
+                    <Settings2 size={15} className="text-grove-300" aria-hidden />
+                    Page — {page.title || "Untitled"}
+                  </p>
+                  <div className="flex flex-col gap-3.5">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[0.78rem] font-medium text-ink-muted">Title</span>
+                      <input
+                        value={page.title}
+                        onChange={(e) => mutate((d) => void (d[selected].title = e.target.value))}
+                        className={authFieldClass}
+                        placeholder="About"
+                      />
+                    </label>
+                    {selected !== 0 && (
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-[0.78rem] font-medium text-ink-muted">URL slug</span>
+                        <input
+                          value={page.slug}
+                          onChange={(e) => {
+                            const slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+                            mutate((d) => void (d[selected].slug = slug));
+                          }}
+                          className={authFieldClass}
+                          placeholder="about"
+                        />
+                        {page.slug &&
+                          (!PAGE_SLUG_REGEX.test(page.slug) ||
+                            RESERVED_PAGE_SLUGS.has(page.slug) ||
+                            pages.some((p, i) => i !== selected && p.slug === page.slug)) && (
+                            <span className="text-[0.72rem] text-danger">
+                              {pages.some((p, i) => i !== selected && p.slug === page.slug)
+                                ? "Another page already uses this URL."
+                                : "Lowercase letters, numbers, and dashes only."}
+                            </span>
+                          )}
+                      </label>
+                    )}
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[0.78rem] font-medium text-ink-muted">
+                        Search description <span className="text-ink-faint">(SEO)</span>
                       </span>
                       <input
-                        value={page.slug}
-                        onChange={(e) => {
-                          const slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
-                          mutate((d) => void (d[selected].slug = slug));
-                        }}
-                        className={cn(authFieldClass, "pl-[7.5rem]")}
-                        placeholder="about"
+                        value={page.seo ?? ""}
+                        onChange={(e) => mutate((d) => void (d[selected].seo = e.target.value))}
+                        maxLength={160}
+                        className={authFieldClass}
+                        placeholder="One crisp sentence for search engines."
                       />
-                    </div>
-                  )}
-                  {selected !== 0 &&
-                    page.slug &&
-                    (!PAGE_SLUG_REGEX.test(page.slug) ||
-                      RESERVED_PAGE_SLUGS.has(page.slug) ||
-                      slugTaken(page.slug, selected)) && (
-                      <span className="text-[0.74rem] text-danger">
-                        {slugTaken(page.slug, selected)
-                          ? "Another page already uses this URL."
-                          : "Lowercase letters, numbers, and dashes — a few words at most."}
-                      </span>
-                    )}
-                </label>
-                <label className="flex flex-col gap-1.5 sm:col-span-2">
-                  <span className="text-[0.8rem] font-medium text-ink-muted">
-                    Search description <span className="text-ink-faint">(SEO)</span>
-                  </span>
-                  <input
-                    value={page.seo ?? ""}
-                    onChange={(e) => mutate((d) => void (d[selected].seo = e.target.value))}
-                    maxLength={160}
-                    className={authFieldClass}
-                    placeholder="What search engines show for this page — one crisp sentence."
-                  />
-                </label>
-              </div>
-            </details>
+                    </label>
+                  </div>
+                </div>
 
-            {/* Blocks */}
-            <BlockList
-              blocks={page.blocks}
-              advanced={advanced}
-              onChange={(blocks) => mutate((d) => void (d[selected].blocks = blocks))}
-            />
-
-            {/* Palette */}
-            <div className="mt-5">
-              <p className="mb-2.5 text-[0.82rem] font-semibold text-ink">Add a block</p>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {(advanced ? [...BASIC_BLOCKS, "html" as const] : BASIC_BLOCKS).map((t) => {
-                  const meta = BLOCK_META[t];
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => mutate((d) => void d[selected].blocks.push(defaultBlock(t)))}
-                      className="flex flex-col gap-1 rounded-xl border border-dashed border-line-strong p-3 text-left transition-colors hover:border-grove-500 hover:bg-grove-800/10"
-                    >
-                      <span className="flex items-center gap-1.5 text-[0.84rem] font-semibold text-ink">
-                        <Plus size={13} className="text-grove-300" aria-hidden />
-                        {meta.label}
-                        {meta.advanced && (
-                          <span className="rounded-full border border-grove-700/60 bg-grove-800/40 px-1.5 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-grove-200">
-                            Adv
+                {/* Palette */}
+                <div className="rounded-2xl border border-line bg-surface p-4">
+                  <p className="mb-2.5 text-[0.9rem] font-semibold text-ink">Add a block</p>
+                  <div className="flex flex-col gap-2">
+                    {(advanced ? [...BASIC_BLOCKS, "html" as const] : BASIC_BLOCKS).map((t) => {
+                      const meta = BLOCK_META[t];
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => {
+                            const nb = defaultBlock(t);
+                            mutate((d) => void d[selected].blocks.push(nb));
+                            setSelectedBlock(nb.id);
+                          }}
+                          className="flex flex-col gap-0.5 rounded-xl border border-dashed border-line-strong p-3 text-left transition-colors hover:border-grove-500 hover:bg-grove-800/10"
+                        >
+                          <span className="flex items-center gap-1.5 text-[0.84rem] font-semibold text-ink">
+                            <Plus size={13} className="text-grove-300" aria-hidden />
+                            {meta.label}
+                            {meta.advanced && (
+                              <span className="rounded-full border border-grove-700/60 bg-grove-800/40 px-1.5 font-mono text-[0.56rem] uppercase tracking-[0.08em] text-grove-200">
+                                Adv
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
-                      <span className="text-[0.72rem] leading-snug text-ink-faint">{meta.description}</span>
-                    </button>
-                  );
-                })}
+                          <span className="text-[0.72rem] leading-snug text-ink-faint">{meta.description}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 text-[0.72rem] leading-relaxed text-ink-faint">
+                    Click any block in the preview to edit it.
+                  </p>
+                </div>
               </div>
-            </div>
-          </div>
+            )}
+          </aside>
         )}
       </div>
     </div>
-  );
-}
-
-/* ────────────────────────── Block list ────────────────────────── */
-
-function BlockList({
-  blocks,
-  advanced,
-  onChange,
-}: {
-  blocks: StorefrontBlock[];
-  advanced: boolean;
-  onChange: (next: StorefrontBlock[]) => void;
-}) {
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [overId, setOverId] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  function move(from: number, to: number) {
-    if (to < 0 || to >= blocks.length || from === to) return;
-    const next = [...blocks];
-    const [b] = next.splice(from, 1);
-    next.splice(to, 0, b);
-    onChange(next);
-  }
-
-  function patch(id: string, partial: Partial<StorefrontBlock>) {
-    onChange(blocks.map((b) => (b.id === id ? { ...b, ...partial } : b)));
-  }
-
-  if (blocks.length === 0) {
-    return (
-      <p className="rounded-2xl border border-dashed border-line px-6 py-10 text-center text-[0.85rem] text-ink-faint">
-        This page is empty — add a block below to start building it.
-      </p>
-    );
-  }
-
-  return (
-    <ul className="flex flex-col gap-2">
-      {blocks.map((b, i) => {
-        const meta = BLOCK_META[b.type];
-        const open = openId === b.id;
-        const isDragging = dragId === b.id;
-        const isOver = overId === b.id && dragId !== null && dragId !== b.id;
-        return (
-          <li
-            key={b.id}
-            draggable={!open}
-            onDragStart={() => setDragId(b.id)}
-            onDragEnter={() => setOverId(b.id)}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={() => {
-              if (dragId) {
-                const from = blocks.findIndex((x) => x.id === dragId);
-                move(from, i);
-              }
-              setDragId(null);
-              setOverId(null);
-            }}
-            onDragEnd={() => {
-              setDragId(null);
-              setOverId(null);
-            }}
-            className={cn(
-              "rounded-2xl border bg-surface transition-colors",
-              isOver ? "border-grove-500" : "border-line",
-              isDragging && "opacity-50",
-            )}
-          >
-            <div className="flex items-center gap-2.5 px-3 py-2.5">
-              <span className="cursor-grab touch-none text-ink-faint hover:text-ink-muted active:cursor-grabbing" aria-hidden title="Drag to reorder">
-                <GripVertical size={16} />
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpenId(open ? null : b.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                aria-expanded={open}
-              >
-                <span className="truncate text-[0.88rem] font-semibold text-ink">
-                  {b.heading || meta.label}
-                </span>
-                <span className="hidden shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.08em] text-ink-faint sm:inline">
-                  {meta.label}
-                </span>
-              </button>
-              <div className="flex items-center gap-0.5">
-                <RowButton label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
-                  <ChevronUp size={15} />
-                </RowButton>
-                <RowButton label="Move down" disabled={i === blocks.length - 1} onClick={() => move(i, i + 1)}>
-                  <ChevronDown size={15} />
-                </RowButton>
-                <RowButton label={open ? "Close settings" : "Edit block"} onClick={() => setOpenId(open ? null : b.id)} active={open}>
-                  <Settings2 size={15} />
-                </RowButton>
-                <RowButton label="Delete block" onClick={() => onChange(blocks.filter((x) => x.id !== b.id))} danger>
-                  <Trash2 size={15} />
-                </RowButton>
-              </div>
-            </div>
-
-            {open && (
-              <div className="border-t border-line p-4">
-                <BlockSettings block={b} advanced={advanced} onPatch={(p) => patch(b.id, p)} />
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function RowButton({
-  label, onClick, disabled, active, danger, children,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  active?: boolean;
-  danger?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={cn(
-        "grid h-8 w-8 place-items-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-30",
-        danger
-          ? "text-ink-faint hover:text-danger"
-          : active
-            ? "text-grove-300 hover:text-lime"
-            : "text-ink-muted hover:bg-line-strong/40 hover:text-ink",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -608,9 +651,9 @@ function BlockSettings({
   advanced: boolean;
   onPatch: (partial: Partial<StorefrontBlock>) => void;
 }) {
-  const field = (label: string, node: React.ReactNode, span2 = false) => (
-    <label className={cn("flex flex-col gap-1.5", span2 && "sm:col-span-2")}>
-      <span className="text-[0.8rem] font-medium text-ink-muted">{label}</span>
+  const field = (label: string, node: React.ReactNode) => (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[0.78rem] font-medium text-ink-muted">{label}</span>
       {node}
     </label>
   );
@@ -630,7 +673,7 @@ function BlockSettings({
 
     case "listings":
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3.5">
           {field("Heading", (
             <input value={block.heading ?? ""} onChange={(e) => onPatch({ heading: e.target.value })} className={authFieldClass} placeholder="My work" />
           ))}
@@ -648,11 +691,11 @@ function BlockSettings({
 
     case "linktree":
       return (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="flex flex-col gap-3.5">
           {field("Heading (optional)", (
             <input value={block.heading ?? ""} onChange={(e) => onPatch({ heading: e.target.value })} className={authFieldClass} placeholder="Find me" />
           ))}
-          <p className="text-[0.76rem] text-ink-faint">
+          <p className="text-[0.74rem] text-ink-faint">
             Buttons come from the links on your{" "}
             <Link href="/account/settings" className="font-medium text-grove-300 hover:text-lime">
               profile
@@ -664,22 +707,22 @@ function BlockSettings({
 
     case "text":
       return (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="flex flex-col gap-3.5">
           {field("Heading", (
             <input value={block.heading ?? ""} onChange={(e) => onPatch({ heading: e.target.value })} className={authFieldClass} placeholder="About" />
           ))}
           {field("Text", (
-            <textarea rows={6} value={block.body ?? ""} onChange={(e) => onPatch({ body: e.target.value })} className={`${authFieldClass} resize-y`} placeholder="Write it like your own website — because it is." />
+            <textarea rows={8} value={block.body ?? ""} onChange={(e) => onPatch({ body: e.target.value })} className={`${authFieldClass} resize-y`} placeholder="Write it like your own website — because it is." />
           ))}
         </div>
       );
 
     case "image":
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3.5">
           {field("Image URL", (
             <input value={block.url ?? ""} onChange={(e) => onPatch({ url: e.target.value })} className={authFieldClass} placeholder="https://…" />
-          ), true)}
+          ))}
           {field("Alt text", (
             <input value={block.alt ?? ""} onChange={(e) => onPatch({ alt: e.target.value })} className={authFieldClass} placeholder="What's in the image" />
           ))}
@@ -691,7 +734,7 @@ function BlockSettings({
 
     case "updates":
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3.5">
           {field("Heading", (
             <input value={block.heading ?? ""} onChange={(e) => onPatch({ heading: e.target.value })} className={authFieldClass} placeholder="Updates" />
           ))}
@@ -703,7 +746,7 @@ function BlockSettings({
 
     case "cta":
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-3.5">
           {field("Heading", (
             <input value={block.heading ?? ""} onChange={(e) => onPatch({ heading: e.target.value })} className={authFieldClass} placeholder="Work with me" />
           ))}
@@ -712,16 +755,16 @@ function BlockSettings({
           ))}
           {field("Button link", (
             <input value={block.url ?? ""} onChange={(e) => onPatch({ url: e.target.value })} className={authFieldClass} placeholder="https://discord.gg/… or /jobs" />
-          ), true)}
+          ))}
           {field("Supporting line (optional)", (
             <input value={block.body ?? ""} onChange={(e) => onPatch({ body: e.target.value })} className={authFieldClass} />
-          ), true)}
+          ))}
         </div>
       );
 
     case "html":
       return (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="flex flex-col gap-3">
           {!advanced && (
             <p className="text-[0.78rem] text-amber-300">
               This is an Advanced block — switch to Advanced mode to keep editing it.
@@ -729,15 +772,15 @@ function BlockSettings({
           )}
           {field("HTML", (
             <textarea
-              rows={10}
+              rows={12}
               value={block.html ?? ""}
               onChange={(e) => onPatch({ html: e.target.value })}
               spellCheck={false}
-              className={`${authFieldClass} resize-y font-mono text-[0.82rem]`}
+              className={`${authFieldClass} resize-y font-mono text-[0.8rem]`}
               placeholder={'<div style="text-align:center">\n  <h2>Anything you want</h2>\n</div>'}
             />
           ))}
-          <p className="text-[0.74rem] leading-relaxed text-ink-faint">
+          <p className="text-[0.72rem] leading-relaxed text-ink-faint">
             Sanitized on render: structure, text, images, tables, and inline styles work; scripts,
             embeds, and forms are stripped.
           </p>
@@ -748,4 +791,3 @@ function BlockSettings({
       return null;
   }
 }
-

@@ -14,6 +14,7 @@ import { friendlyAuthError } from "@/lib/auth/errors";
 import { Button } from "@/components/ui/Button";
 import { AuthField, authFieldClass, AuthDivider } from "./AuthShell";
 import { GoogleButton } from "./GoogleButton";
+import { PasswordInput } from "./PasswordInput";
 
 export function SignInForm() {
   const router = useRouter();
@@ -76,7 +77,7 @@ export function SignInForm() {
             </Link>
           }
         >
-          <input name="password" type="password" required autoComplete="current-password" className={authFieldClass} placeholder="••••••••" />
+          <PasswordInput name="password" autoComplete="current-password" placeholder="••••••••" />
         </AuthField>
 
         {error && <p className="text-[0.85rem] text-danger">{error}</p>}
