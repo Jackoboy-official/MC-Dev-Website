@@ -98,7 +98,7 @@ export function SignUpForm({ intent = "buy" }: { intent?: "buy" | "sell" }) {
       // Test accounts skip verification (no real inbox behind them).
       if (isTestAccount(email)) {
         await pushSession(cred.user);
-        router.push("/account");
+        router.push(intent === "sell" ? "/become-creator" : "/account");
       } else {
         await sendEmailVerification(cred.user);
         await pushSession(cred.user);

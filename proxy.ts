@@ -147,6 +147,17 @@ export async function proxy(req: NextRequest) {
       return redirect(req, "/");
     }
 
+    // The studio is for creators. Everyone else gets the (friendly) gate —
+    // /become-creator explains the two checks and flips the flag server-side.
+    if (
+      pathname.startsWith("/studio") &&
+      user?.isCreator !== true &&
+      !token.admin &&
+      !(user && isAdminUser(user))
+    ) {
+      return redirect(req, "/become-creator");
+    }
+
     if (!isStatusPath(pathname)) {
       if (user?.banned === true) return redirect(req, "/banned");
       if (user?.suspended === true) {

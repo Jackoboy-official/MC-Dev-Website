@@ -98,7 +98,7 @@ export function OnboardingForm() {
       // Persist the chosen intent separately — never let it block onboarding.
       updateDoc(doc(db(), "users", user.uid), { intent }).catch(() => {});
 
-      router.replace(intent === "sell" ? "/account?welcome=sell" : "/account");
+      router.replace(intent === "sell" ? "/become-creator" : "/account");
     } catch {
       setError("Couldn't finish setting up your account. Please try again.");
       setBusy(false);

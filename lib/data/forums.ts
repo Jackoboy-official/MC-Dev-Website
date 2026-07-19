@@ -69,8 +69,8 @@ export async function getRecentThreads(limit = 12): Promise<ForumThread[]> {
 }
 
 export async function getThread(id: string): Promise<ForumThread | null> {
-  const snap = await adminDb().collection("forum_threads").doc(id).get();
-  return snap.exists ? toThread(snap.id, snap.data()!) : null;
+  const snap = await adminDb().collection("forum_threads").doc(id).get().catch(() => null);
+  return snap?.exists ? toThread(snap.id, snap.data()!) : null;
 }
 
 /** Replies oldest-first (a conversation reads down). */
@@ -79,7 +79,9 @@ export async function getReplies(threadId: string): Promise<ForumReply[]> {
     .collection("forum_threads")
     .doc(threadId)
     .collection("replies")
-    .get();
+    .get()
+    .catch(() => null);
+  if (!snap) return [];
   return snap.docs
     .map((d) => {
       const x = d.data();

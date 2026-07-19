@@ -12,19 +12,22 @@ import { Button } from "@/components/ui/Button";
 
 export function VerifyEmail() {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const [cooldown, setCooldown] = useState(0);
   const [checking, setChecking] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+
+  // Sellers continue into creator activation; buyers land on their account.
+  const nextPath = profile?.intent === "sell" && !profile?.isCreator ? "/become-creator" : "/account";
 
   // If we already know the email is verified (or it's a test account with no
   // real inbox), move along.
   useEffect(() => {
     if (!loading && user && (user.emailVerified || isTestAccount(user.email))) {
-      router.replace("/account");
+      router.replace(nextPath);
     }
     if (!loading && !user) router.replace("/signin");
-  }, [loading, user, router]);
+  }, [loading, user, router, nextPath]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -50,7 +53,7 @@ export function VerifyEmail() {
     await reload(user);
     if (user.emailVerified) {
       await pushSession(user);
-      router.replace("/account");
+      router.replace(nextPath);
     } else {
       setMsg("Not verified yet. Click the link in your email, then check again.");
       setChecking(false);

@@ -95,7 +95,8 @@ export async function getAllListingsAdmin(status?: string): Promise<AdminListing
     MODERATION_COLLECTIONS.map(async (collection) => {
       let q: FirebaseFirestore.Query = db.collection(collection);
       if (status) q = q.where("status", "==", status);
-      const snap = await q.limit(500).get();
+      const snap = await q.limit(500).get().catch(() => null);
+      if (!snap) return [];
       return snap.docs.map((d) => {
         const raw = d.data();
         return {
@@ -118,8 +119,9 @@ export async function getPendingListings(): Promise<PendingListing[]> {
       const snap = await db
         .collection(collection)
         .where("status", "==", "pending_review")
-        .get();
-      return snap.docs.map((d) => normalize(d.id, d.data(), collection));
+        .get()
+        .catch(() => null);
+      return (snap?.docs ?? []).map((d) => normalize(d.id, d.data(), collection));
     }),
   );
   // Oldest first — the fairest queue order (creators waiting longest go first).
